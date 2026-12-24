@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import {
   Monitor,
@@ -11,13 +11,14 @@ import {
   RefreshCw,
   ShieldCheck,
   Download,
+  Lock,
+  X,
 } from "lucide-react";
 import {
   AccentId,
   GameValidation,
   LauncherSettings,
   ProgressEvent,
-  UpdateChannel,
   UpdateCheckResult,
   WindowMode,
 } from "../types";
@@ -46,6 +47,9 @@ interface SettingsPageProps {
   onSelfUpdate: () => void;
   onToggleOptionalDepot: (depot: string) => void;
   onUninstallOptionalDepot: (depot: string) => void;
+  onSelectChannel: (channel: string, password: string) => void;
+  onUnlockPrivateChannel: (channel: string, password: string) => Promise<boolean>;
+  onRemovePrivateChannel: (channel: string) => void;
   onReset: () => void;
   onOpenFolder: (subpath: string) => void;
   onBackHome: () => void;
@@ -86,12 +90,32 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   onSelfUpdate,
   onToggleOptionalDepot,
   onUninstallOptionalDepot,
+  onSelectChannel,
+  onUnlockPrivateChannel,
+  onRemovePrivateChannel,
   onReset,
   onOpenFolder,
   onBackHome,
   onLaunch,
   onToast,
 }) => {
+  const [privBranch, setPrivBranch] = useState("");
+  const [privCode, setPrivCode] = useState("");
+  const [unlocking, setUnlocking] = useState(false);
+
+  const handleUnlockSubmit = async () => {
+    if (unlocking) return;
+    setUnlocking(true);
+    try {
+      const ok = await onUnlockPrivateChannel(privBranch, privCode);
+      if (ok) {
+        setPrivBranch("");
+        setPrivCode("");
+      }
+    } finally {
+      setUnlocking(false);
+    }
+  };
   const handleBrowseDir = async () => {
     try {
       const selected = await open({
@@ -485,19 +509,86 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                           : "Ready — publish a build with skyhook-publish to enable auto-updates."}
                       </div>
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      {(["live", "beta"] as UpdateChannel[]).map((ch) => (
-                        <button
-                          key={ch}
-                          onClick={() => onUpdate({ updateChannel: ch })}
-                          className={`sub-btn px-3 py-1.5 rounded-lg cursor-pointer capitalize text-[11px] ${
-                            settings.updateChannel === ch ? "seg-on" : ""
-                          }`}
-                        >
-                          {ch}
-                        </button>
-                      ))}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {(["live", "beta"] as const).map((ch) => {
+                        const active =
+                          settings.updateChannel === ch &&
+                          !(settings.channelPassword ?? "");
+                        return (
+                          <button
+                            key={ch}
+                            onClick={() => onSelectChannel(ch, "")}
+                            className={`sub-btn px-3 py-1.5 rounded-lg cursor-pointer capitalize text-[11px] ${
+                              active ? "seg-on" : ""
+                            }`}
+                          >
+                            {ch}
+                          </button>
+                        );
+                      })}
+                      {(settings.unlockedChannels ?? []).map((u) => {
+                        const active =
+                          settings.updateChannel === u.name &&
+                          settings.channelPassword === u.password;
+                        return (
+                          <div
+                            key={u.name}
+                            className={`sub-btn rounded-lg flex items-center text-[11px] overflow-hidden ${
+                              active ? "seg-on" : ""
+                            }`}
+                          >
+                            <button
+                              onClick={() =>
+                                onSelectChannel(u.name, u.password)
+                              }
+                              className="px-2.5 py-1.5 cursor-pointer flex items-center gap-1"
+                            >
+                              <Lock className="w-2.5 h-2.5 opacity-75" />
+                              <span>{u.name}</span>
+                            </button>
+                            <button
+                              onClick={() => onRemovePrivateChannel(u.name)}
+                              className="px-1.5 py-1.5 hover:bg-white/10 text-white/50 hover:text-white cursor-pointer"
+                              title={`Remove private branch "${u.name}"`}
+                            >
+                              <X className="w-2.5 h-2.5" />
+                            </button>
+                          </div>
+                        );
+                      })}
                     </div>
+                  </div>
+
+                  {/* Private Beta Access Code Unlock Row */}
+                  <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                    <div className="flex items-center gap-1.5 text-[11px] text-white/45 shrink-0">
+                      <Lock className="w-3 h-3" />
+                      <span>Private branch:</span>
+                    </div>
+                    <input
+                      type="text"
+                      value={privBranch}
+                      onChange={(e) => setPrivBranch(e.target.value)}
+                      placeholder="branch (e.g. dev)"
+                      className="field-inp w-32 rounded-lg px-2.5 py-1.5 font-mono text-[11px]"
+                    />
+                    <input
+                      type="password"
+                      value={privCode}
+                      onChange={(e) => setPrivCode(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") handleUnlockSubmit();
+                      }}
+                      placeholder="access code"
+                      className="field-inp flex-1 min-w-[130px] rounded-lg px-2.5 py-1.5 font-mono text-[11px]"
+                    />
+                    <button
+                      onClick={handleUnlockSubmit}
+                      disabled={unlocking || !privBranch.trim() || !privCode.trim()}
+                      className="sub-btn px-3 py-1.5 rounded-lg cursor-pointer text-[11px] font-medium disabled:opacity-40"
+                    >
+                      {unlocking ? "Checking..." : "Unlock"}
+                    </button>
                   </div>
 
                   <div className="space-y-1.5">

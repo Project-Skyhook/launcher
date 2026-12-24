@@ -162,8 +162,11 @@ export const HomePage: React.FC<HomePageProps> = ({
             style={{ background: "var(--ac)" }}
           />
           Season 03 · Steam SDR
-          {settings.updateChannel !== "live" && (
-            <span className="text-white/70">· {settings.updateChannel}</span>
+          {(settings.updateChannel !== "live" || Boolean(settings.channelPassword)) && (
+            <span className="text-white/70">
+              · {settings.updateChannel}
+              {settings.channelPassword ? " (private)" : ""}
+            </span>
           )}
         </div>
         <h1

@@ -2,7 +2,12 @@ export type LaunchMode = "gamesdk" | "client" | "range" | "dedicated";
 export type WindowMode = "fullscreen" | "borderless" | "windowed";
 export type AccentId = "violet" | "crimson" | "mono" | "amber" | "cyan";
 export type NavTab = "home" | "settings" | "server" | "tools";
-export type UpdateChannel = "live" | "beta";
+export type UpdateChannel = string;
+
+export interface UnlockedChannel {
+  name: string;
+  password: string;
+}
 
 export interface DedicatedSettings {
   serverName: string;
@@ -19,6 +24,8 @@ export interface DedicatedSettings {
 export interface LauncherSettings {
   gameDir: string;
   updateChannel: UpdateChannel;
+  channelPassword: string;
+  unlockedChannels: UnlockedChannel[];
   cdnUrl: string;
   enabledOptionalDepots: string[];
   launchMode: LaunchMode;
@@ -129,6 +136,8 @@ export interface SyncResult {
 export const DEFAULT_SETTINGS: LauncherSettings = {
   gameDir: "F:\\ApexSeason3\\game",
   updateChannel: "live",
+  channelPassword: "",
+  unlockedChannels: [],
   cdnUrl: "https://skyhook.zeex64.com",
   enabledOptionalDepots: [],
   launchMode: "gamesdk",

@@ -106,8 +106,16 @@ pub fn chunk_remote_key(hash: &str) -> String {
     format!("chunks/{}/{}", prefix, hash)
 }
 
-pub fn channel_remote_key(channel: &str) -> String {
-    format!("channels/{}.json", channel)
+pub fn channel_remote_key(channel: &str, password: Option<&str>) -> String {
+    let ch = channel.trim();
+    match password.map(str::trim).filter(|p| !p.is_empty()) {
+        Some(pw) => {
+            let input = format!("skyhook-channel:{}:{}", ch, pw);
+            let hash = blake3::hash(input.as_bytes()).to_hex().to_string();
+            format!("channels/p-{}.json", hash)
+        }
+        None => format!("channels/{}.json", ch),
+    }
 }
 
 pub fn manifest_remote_key(depot: &str, build_id: &str) -> String {

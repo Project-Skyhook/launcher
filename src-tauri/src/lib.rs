@@ -1,5 +1,8 @@
 use serde::{Deserialize, Serialize};
-use skyhook_depot::patcher::{download_launcher_update, uninstall_optional_depot as depot_uninstall_optional};
+use skyhook_depot::patcher::{
+    download_launcher_update, fetch_channel_pointer, make_http_client,
+    uninstall_optional_depot as depot_uninstall_optional,
+};
 use skyhook_depot::{
     check_for_updates, install_or_update, SyncOptions, SyncResult, UpdateCheckResult,
     DEFAULT_CDN_URL,
@@ -61,10 +64,21 @@ fn default_cdn_url() -> String {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct UnlockedChannel {
+    pub name: String,
+    pub password: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct LauncherSettings {
     pub game_dir: String,
     #[serde(default = "default_update_channel")]
-    pub update_channel: String, // "live" | "beta"
+    pub update_channel: String, // "live" | "beta" | private branch name
+    #[serde(default)]
+    pub channel_password: String,
+    #[serde(default)]
+    pub unlocked_channels: Vec<UnlockedChannel>,
     #[serde(default = "default_cdn_url")]
     pub cdn_url: String,
     #[serde(default)]
@@ -96,6 +110,8 @@ impl Default for LauncherSettings {
         Self {
             game_dir: detect_default_game_dir(),
             update_channel: default_update_channel(),
+            channel_password: String::new(),
+            unlocked_channels: Vec::new(),
             cdn_url: default_cdn_url(),
             enabled_optional_depots: Vec::new(),
             launch_mode: "gamesdk".to_string(),
@@ -896,17 +912,42 @@ async fn check_updates(
     game_dir: String,
     cdn_url: String,
     channel: String,
+    channel_password: String,
     enabled_optional_depots: Vec<String>,
 ) -> UpdateCheckResult {
     let cur_exe = std::env::current_exe().ok();
+    let pw_opt = if channel_password.trim().is_empty() {
+        None
+    } else {
+        Some(channel_password.as_str())
+    };
     check_for_updates(
         Path::new(&game_dir),
         &cdn_url,
         &channel,
+        pw_opt,
         cur_exe.as_deref(),
         &enabled_optional_depots,
     )
     .await
+}
+
+#[tauri::command]
+async fn unlock_private_channel(
+    cdn_url: String,
+    channel: String,
+    password: String,
+) -> Result<String, String> {
+    let ch = channel.trim();
+    let pw = password.trim();
+    if ch.is_empty() || pw.is_empty() {
+        return Err("Enter both a branch name and access code.".into());
+    }
+    let client = make_http_client().map_err(|e| e.to_string())?;
+    let ptr = fetch_channel_pointer(&client, &cdn_url, ch, Some(pw))
+        .await
+        .map_err(|_| "Invalid branch name or access code (channel not found).".to_string())?;
+    Ok(ptr.build_id)
 }
 
 #[tauri::command]
@@ -915,6 +956,7 @@ async fn sync_game(
     game_dir: String,
     cdn_url: String,
     channel: String,
+    channel_password: String,
     enabled_optional_depots: Vec<String>,
     force_verify: bool,
     ctrl: State<'_, SyncController>,
@@ -931,6 +973,7 @@ async fn sync_game(
     let opts = SyncOptions {
         cdn_url,
         channel,
+        channel_password,
         depots: Vec::new(),
         enabled_optional_depots,
         force_verify,
@@ -961,6 +1004,7 @@ async fn self_update_launcher(
     app: tauri::AppHandle,
     cdn_url: String,
     channel: String,
+    channel_password: String,
 ) -> Result<(), String> {
     let cur_exe = std::env::current_exe().map_err(|e| e.to_string())?;
     let dir = cur_exe
@@ -968,8 +1012,13 @@ async fn self_update_launcher(
         .ok_or_else(|| "Cannot resolve launcher directory".to_string())?;
     let new_exe = dir.join("launcher.exe.new");
     let old_exe = dir.join("launcher.exe.old");
+    let pw_opt = if channel_password.trim().is_empty() {
+        None
+    } else {
+        Some(channel_password.as_str())
+    };
 
-    let downloaded = download_launcher_update(&cdn_url, &channel, &new_exe)
+    let downloaded = download_launcher_update(&cdn_url, &channel, pw_opt, &new_exe)
         .await
         .map_err(|e| format!("{:#}", e))?;
     if downloaded.is_none() {
@@ -1023,6 +1072,7 @@ pub fn run() {
             get_latest_session_log,
             run_sqc_check,
             check_updates,
+            unlock_private_channel,
             sync_game,
             cancel_sync,
             self_update_launcher,

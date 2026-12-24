@@ -111,6 +111,7 @@ export const App: React.FC = () => {
           gameDir: settings.gameDir,
           cdnUrl: settings.cdnUrl,
           channel: settings.updateChannel,
+          channelPassword: settings.channelPassword ?? "",
           enabledOptionalDepots: settings.enabledOptionalDepots ?? [],
         });
         setUpdateInfo(res);
@@ -133,6 +134,7 @@ export const App: React.FC = () => {
       settings.gameDir,
       settings.cdnUrl,
       settings.updateChannel,
+      settings.channelPassword,
       settings.enabledOptionalDepots,
       showToast,
     ]
@@ -147,6 +149,7 @@ export const App: React.FC = () => {
     settings.gameDir,
     settings.cdnUrl,
     settings.updateChannel,
+    settings.channelPassword,
     settings.enabledOptionalDepots,
     refreshUpdates,
   ]);
@@ -170,6 +173,7 @@ export const App: React.FC = () => {
           gameDir: settings.gameDir,
           cdnUrl: settings.cdnUrl,
           channel: settings.updateChannel,
+          channelPassword: settings.channelPassword ?? "",
           enabledOptionalDepots: settings.enabledOptionalDepots ?? [],
           forceVerify,
         });
@@ -198,10 +202,74 @@ export const App: React.FC = () => {
       settings.gameDir,
       settings.cdnUrl,
       settings.updateChannel,
+      settings.channelPassword,
       settings.enabledOptionalDepots,
       showToast,
       refreshUpdates,
     ]
+  );
+
+  const handleSelectChannel = useCallback((name: string, password: string) => {
+    setSettings((prev) => ({
+      ...prev,
+      updateChannel: name,
+      channelPassword: password,
+    }));
+  }, []);
+
+  const handleUnlockPrivateChannel = useCallback(
+    async (channel: string, password: string): Promise<boolean> => {
+      const ch = channel.trim();
+      const pw = password.trim();
+      if (!ch || !pw) {
+        showToast("Enter both a branch name and access code");
+        return false;
+      }
+      try {
+        const buildId = await invoke<string>("unlock_private_channel", {
+          cdnUrl: settings.cdnUrl,
+          channel: ch,
+          password: pw,
+        });
+        setSettings((prev) => {
+          const others = (prev.unlockedChannels ?? []).filter(
+            (u) => u.name !== ch
+          );
+          return {
+            ...prev,
+            updateChannel: ch,
+            channelPassword: pw,
+            unlockedChannels: [...others, { name: ch, password: pw }],
+          };
+        });
+        showToast(`Unlocked private branch "${ch}" (${buildId})`);
+        return true;
+      } catch (err) {
+        showToast(String(err));
+        return false;
+      }
+    },
+    [settings.cdnUrl, showToast]
+  );
+
+  const handleRemovePrivateChannel = useCallback(
+    (name: string) => {
+      setSettings((prev) => {
+        const nextUnlocked = (prev.unlockedChannels ?? []).filter(
+          (u) => u.name !== name
+        );
+        const resetToLive =
+          prev.updateChannel === name && Boolean(prev.channelPassword);
+        return {
+          ...prev,
+          unlockedChannels: nextUnlocked,
+          updateChannel: resetToLive ? "live" : prev.updateChannel,
+          channelPassword: resetToLive ? "" : prev.channelPassword,
+        };
+      });
+      showToast(`Removed private branch "${name}"`);
+    },
+    [showToast]
   );
 
   const handleToggleOptionalDepot = useCallback(
@@ -252,11 +320,12 @@ export const App: React.FC = () => {
       await invoke("self_update_launcher", {
         cdnUrl: settings.cdnUrl,
         channel: settings.updateChannel,
+        channelPassword: settings.channelPassword ?? "",
       });
     } catch (err) {
       showToast(String(err));
     }
-  }, [settings.cdnUrl, settings.updateChannel, showToast]);
+  }, [settings.cdnUrl, settings.updateChannel, settings.channelPassword, showToast]);
 
   // Poll live game/server PIDs
   useEffect(() => {
@@ -438,6 +507,9 @@ export const App: React.FC = () => {
           onSelfUpdate={handleSelfUpdateLauncher}
           onToggleOptionalDepot={handleToggleOptionalDepot}
           onUninstallOptionalDepot={handleUninstallOptionalDepot}
+          onSelectChannel={handleSelectChannel}
+          onUnlockPrivateChannel={handleUnlockPrivateChannel}
+          onRemovePrivateChannel={handleRemovePrivateChannel}
           onReset={() => {
             setSettings({ ...DEFAULT_SETTINGS, gameDir: settings.gameDir });
             showToast("Settings reset to defaults");

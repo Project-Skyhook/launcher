@@ -25,6 +25,8 @@ const MAX_CHUNK_RETRIES: usize = 4;
 pub struct SyncOptions {
     pub cdn_url: String,
     pub channel: String,
+    #[serde(default)]
+    pub channel_password: String,
     /// If non-empty, only sync these depots (e.g. `["base", "sdk", "scripts"]`).
     /// Empty means sync all required depots in the channel PLUS any optional depots in `enabled_optional_depots`.
     #[serde(default)]
@@ -114,8 +116,9 @@ pub async fn fetch_channel_pointer(
     client: &reqwest::Client,
     cdn_url: &str,
     channel: &str,
+    password: Option<&str>,
 ) -> Result<ChannelPointer> {
-    let url = join_url(cdn_url, &channel_remote_key(channel));
+    let url = join_url(cdn_url, &channel_remote_key(channel, password));
     let resp = client
         .get(&url)
         .header(reqwest::header::CACHE_CONTROL, "no-cache")
@@ -199,11 +202,12 @@ async fn download_chunk_with_retries(
     Err(last_err)
 }
 
-/// Fast update check against `<cdn>/channels/<channel>.json`.
+/// Fast update check against `<cdn>/channels/<channel>.json` (or password-derived private key).
 pub async fn check_for_updates(
     game_dir: &Path,
     cdn_url: &str,
     channel: &str,
+    channel_password: Option<&str>,
     current_launcher_exe: Option<&Path>,
     enabled_optional_depots: &[String],
 ) -> UpdateCheckResult {
@@ -229,7 +233,7 @@ pub async fn check_for_updates(
         }
     };
 
-    let pointer = match fetch_channel_pointer(&client, cdn_url, channel).await {
+    let pointer = match fetch_channel_pointer(&client, cdn_url, channel, channel_password).await {
         Ok(p) => p,
         Err(e) => {
             return UpdateCheckResult {
@@ -406,7 +410,12 @@ where
     });
 
     let client = make_http_client()?;
-    let pointer = fetch_channel_pointer(&client, &opts.cdn_url, &opts.channel).await?;
+    let pw_opt = if opts.channel_password.trim().is_empty() {
+        None
+    } else {
+        Some(opts.channel_password.as_str())
+    };
+    let pointer = fetch_channel_pointer(&client, &opts.cdn_url, &opts.channel, pw_opt).await?;
     let mut state = load_installed_state(game_dir);
 
     let selected_depots: Vec<String> = if opts.depots.is_empty() {
@@ -920,6 +929,7 @@ pub async fn verify_and_repair<F>(
     game_dir: &Path,
     cdn_url: &str,
     channel: &str,
+    channel_password: &str,
     enabled_optional_depots: Vec<String>,
     cancel: Arc<AtomicBool>,
     on_progress: F,
@@ -930,6 +940,7 @@ where
     let opts = SyncOptions {
         cdn_url: cdn_url.to_string(),
         channel: channel.to_string(),
+        channel_password: channel_password.to_string(),
         depots: Vec::new(),
         enabled_optional_depots,
         force_verify: true,
@@ -999,10 +1010,11 @@ pub fn uninstall_optional_depot(game_dir: &Path, depot_name: &str) -> Result<usi
 pub async fn download_launcher_update(
     cdn_url: &str,
     channel: &str,
+    channel_password: Option<&str>,
     dest_new_path: &Path,
 ) -> Result<Option<String>> {
     let client = make_http_client()?;
-    let pointer = fetch_channel_pointer(&client, cdn_url, channel).await?;
+    let pointer = fetch_channel_pointer(&client, cdn_url, channel, channel_password).await?;
     let Some(dref) = pointer.depots.get("launcher") else {
         return Ok(None);
     };
