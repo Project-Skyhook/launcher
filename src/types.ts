@@ -20,6 +20,7 @@ export interface LauncherSettings {
   gameDir: string;
   updateChannel: UpdateChannel;
   cdnUrl: string;
+  enabledOptionalDepots: string[];
   launchMode: LaunchMode;
   accent: AccentId;
   windowMode: WindowMode;
@@ -83,6 +84,8 @@ export interface DepotUpdateDetail {
   localBuild: string;
   remoteBuild: string;
   needsUpdate: boolean;
+  optional: boolean;
+  installed: boolean;
   totalSize: number;
   compressedSize: number;
   fileCount: number;
@@ -127,6 +130,7 @@ export const DEFAULT_SETTINGS: LauncherSettings = {
   gameDir: "F:\\ApexSeason3\\game",
   updateChannel: "live",
   cdnUrl: "https://skyhook.zeex64.com",
+  enabledOptionalDepots: [],
   launchMode: "gamesdk",
   accent: "violet",
   windowMode: "borderless",

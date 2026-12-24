@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use skyhook_depot::patcher::download_launcher_update;
+use skyhook_depot::patcher::{download_launcher_update, uninstall_optional_depot as depot_uninstall_optional};
 use skyhook_depot::{
     check_for_updates, install_or_update, SyncOptions, SyncResult, UpdateCheckResult,
     DEFAULT_CDN_URL,
@@ -67,6 +67,8 @@ pub struct LauncherSettings {
     pub update_channel: String, // "live" | "beta"
     #[serde(default = "default_cdn_url")]
     pub cdn_url: String,
+    #[serde(default)]
+    pub enabled_optional_depots: Vec<String>,
     pub launch_mode: String, // "gamesdk" | "client" | "range" | "dedicated"
     pub accent: String,      // "violet" | "crimson" | "mono" | "amber" | "cyan"
     pub window_mode: String, // "fullscreen" | "borderless" | "windowed"
@@ -95,6 +97,7 @@ impl Default for LauncherSettings {
             game_dir: detect_default_game_dir(),
             update_channel: default_update_channel(),
             cdn_url: default_cdn_url(),
+            enabled_optional_depots: Vec::new(),
             launch_mode: "gamesdk".to_string(),
             accent: "violet".to_string(),
             window_mode: "borderless".to_string(),
@@ -893,6 +896,7 @@ async fn check_updates(
     game_dir: String,
     cdn_url: String,
     channel: String,
+    enabled_optional_depots: Vec<String>,
 ) -> UpdateCheckResult {
     let cur_exe = std::env::current_exe().ok();
     check_for_updates(
@@ -900,6 +904,7 @@ async fn check_updates(
         &cdn_url,
         &channel,
         cur_exe.as_deref(),
+        &enabled_optional_depots,
     )
     .await
 }
@@ -910,6 +915,7 @@ async fn sync_game(
     game_dir: String,
     cdn_url: String,
     channel: String,
+    enabled_optional_depots: Vec<String>,
     force_verify: bool,
     ctrl: State<'_, SyncController>,
 ) -> Result<SyncResult, String> {
@@ -926,6 +932,7 @@ async fn sync_game(
         cdn_url,
         channel,
         depots: Vec::new(),
+        enabled_optional_depots,
         force_verify,
     };
     let cancel = ctrl.cancel_flag.clone();
@@ -937,6 +944,11 @@ async fn sync_game(
 
     ctrl.busy.store(false, Ordering::SeqCst);
     res.map_err(|e| format!("{:#}", e))
+}
+
+#[tauri::command]
+fn uninstall_optional_depot(game_dir: String, depot: String) -> Result<usize, String> {
+    depot_uninstall_optional(Path::new(&game_dir), &depot).map_err(|e| format!("{:#}", e))
 }
 
 #[tauri::command]
@@ -1014,6 +1026,7 @@ pub fn run() {
             sync_game,
             cancel_sync,
             self_update_launcher,
+            uninstall_optional_depot,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Skyhook Launcher");

@@ -111,6 +111,7 @@ export const App: React.FC = () => {
           gameDir: settings.gameDir,
           cdnUrl: settings.cdnUrl,
           channel: settings.updateChannel,
+          enabledOptionalDepots: settings.enabledOptionalDepots ?? [],
         });
         setUpdateInfo(res);
         if (!silent) {
@@ -128,14 +129,27 @@ export const App: React.FC = () => {
         setCheckingUpdates(false);
       }
     },
-    [settings.gameDir, settings.cdnUrl, settings.updateChannel, showToast]
+    [
+      settings.gameDir,
+      settings.cdnUrl,
+      settings.updateChannel,
+      settings.enabledOptionalDepots,
+      showToast,
+    ]
   );
 
-  // Auto-check updates when settings load or channel/dir changes
+  // Auto-check updates when settings load or channel/dir/optional depots change
   useEffect(() => {
     if (!loaded) return;
     refreshUpdates(true);
-  }, [loaded, settings.gameDir, settings.cdnUrl, settings.updateChannel, refreshUpdates]);
+  }, [
+    loaded,
+    settings.gameDir,
+    settings.cdnUrl,
+    settings.updateChannel,
+    settings.enabledOptionalDepots,
+    refreshUpdates,
+  ]);
 
   const handleSyncGame = useCallback(
     async (forceVerify: boolean) => {
@@ -156,6 +170,7 @@ export const App: React.FC = () => {
           gameDir: settings.gameDir,
           cdnUrl: settings.cdnUrl,
           channel: settings.updateChannel,
+          enabledOptionalDepots: settings.enabledOptionalDepots ?? [],
           forceVerify,
         });
         if (res.cancelled) {
@@ -178,7 +193,53 @@ export const App: React.FC = () => {
         setSyncProgress(null);
       }
     },
-    [syncing, settings.gameDir, settings.cdnUrl, settings.updateChannel, showToast, refreshUpdates]
+    [
+      syncing,
+      settings.gameDir,
+      settings.cdnUrl,
+      settings.updateChannel,
+      settings.enabledOptionalDepots,
+      showToast,
+      refreshUpdates,
+    ]
+  );
+
+  const handleToggleOptionalDepot = useCallback(
+    (depot: string) => {
+      setSettings((prev) => {
+        const cur = prev.enabledOptionalDepots ?? [];
+        const exists = cur.includes(depot);
+        const next = exists ? cur.filter((d) => d !== depot) : [...cur, depot];
+        return { ...prev, enabledOptionalDepots: next };
+      });
+    },
+    []
+  );
+
+  const handleUninstallOptionalDepot = useCallback(
+    async (depot: string) => {
+      try {
+        const count = await invoke<number>("uninstall_optional_depot", {
+          gameDir: settings.gameDir,
+          depot,
+        });
+        setSettings((prev) => ({
+          ...prev,
+          enabledOptionalDepots: (prev.enabledOptionalDepots ?? []).filter(
+            (d) => d !== depot
+          ),
+        }));
+        showToast(
+          count > 0
+            ? `Removed ${count} ${depot} file(s)`
+            : `Disabled ${depot}`
+        );
+        await refreshUpdates(true);
+      } catch (err) {
+        showToast(String(err));
+      }
+    },
+    [settings.gameDir, showToast, refreshUpdates]
   );
 
   const handleCancelSync = useCallback(() => {
@@ -375,6 +436,8 @@ export const App: React.FC = () => {
           onSyncGame={handleSyncGame}
           onCancelSync={handleCancelSync}
           onSelfUpdate={handleSelfUpdateLauncher}
+          onToggleOptionalDepot={handleToggleOptionalDepot}
+          onUninstallOptionalDepot={handleUninstallOptionalDepot}
           onReset={() => {
             setSettings({ ...DEFAULT_SETTINGS, gameDir: settings.gameDir });
             showToast("Settings reset to defaults");

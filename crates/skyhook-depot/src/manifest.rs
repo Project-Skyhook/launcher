@@ -31,6 +31,8 @@ pub struct DepotRef {
     pub compressed_size: u64,
     pub file_count: u64,
     pub chunk_count: u64,
+    #[serde(default)]
+    pub optional: bool,
 }
 
 /// Immutable per-depot manifest stored at `<cdn>/manifests/<depot>-<build_id>.json.zst`.

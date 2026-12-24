@@ -26,9 +26,12 @@ pub struct SyncOptions {
     pub cdn_url: String,
     pub channel: String,
     /// If non-empty, only sync these depots (e.g. `["base", "sdk", "scripts"]`).
-    /// Empty means sync all depots in the channel EXCEPT `"launcher"` (handled by self-update).
+    /// Empty means sync all required depots in the channel PLUS any optional depots in `enabled_optional_depots`.
     #[serde(default)]
     pub depots: Vec<String>,
+    /// Optional depots enabled by the user (e.g. `["hd-textures"]`).
+    #[serde(default)]
+    pub enabled_optional_depots: Vec<String>,
     /// Force full BLAKE3 verification of every file on disk (ignores mtime cache).
     #[serde(default)]
     pub force_verify: bool,
@@ -41,6 +44,8 @@ pub struct DepotUpdateDetail {
     pub local_build: String,
     pub remote_build: String,
     pub needs_update: bool,
+    pub optional: bool,
+    pub installed: bool,
     pub total_size: u64,
     pub compressed_size: u64,
     pub file_count: u64,
@@ -200,6 +205,7 @@ pub async fn check_for_updates(
     cdn_url: &str,
     channel: &str,
     current_launcher_exe: Option<&Path>,
+    enabled_optional_depots: &[String],
 ) -> UpdateCheckResult {
     let is_installed = game_dir.join("r5apex.exe").exists();
     let local_state = load_installed_state(game_dir);
@@ -280,6 +286,8 @@ pub async fn check_for_updates(
                 local_build,
                 remote_build: dref.build_id.clone(),
                 needs_update: l_needs,
+                optional: false,
+                installed: true,
                 total_size: dref.total_size,
                 compressed_size: dref.compressed_size,
                 file_count: dref.file_count,
@@ -287,7 +295,21 @@ pub async fn check_for_updates(
             continue;
         }
 
-        let needs_update = !is_installed || local_build != dref.build_id;
+        let opt_enabled = enabled_optional_depots.iter().any(|d| d == name);
+        let opt_installed = if dref.optional {
+            !local_build.is_empty()
+                || (name == "hd-textures"
+                    && game_dir.join("paks").join("Win64").join("pc_all.opt.starpak").exists())
+        } else {
+            is_installed && !local_build.is_empty()
+        };
+
+        let needs_update = if dref.optional {
+            opt_enabled && local_build != dref.build_id
+        } else {
+            !is_installed || local_build != dref.build_id
+        };
+
         if needs_update {
             update_available = true;
             estimated_download_bytes = estimated_download_bytes.saturating_add(dref.compressed_size);
@@ -298,6 +320,8 @@ pub async fn check_for_updates(
             local_build,
             remote_build: dref.build_id.clone(),
             needs_update,
+            optional: dref.optional,
+            installed: opt_installed,
             total_size: dref.total_size,
             compressed_size: dref.compressed_size,
             file_count: dref.file_count,
@@ -387,9 +411,12 @@ where
     let selected_depots: Vec<String> = if opts.depots.is_empty() {
         pointer
             .depots
-            .keys()
-            .filter(|k| k.as_str() != "launcher")
-            .cloned()
+            .iter()
+            .filter(|(k, dref)| {
+                k.as_str() != "launcher"
+                    && (!dref.optional || opts.enabled_optional_depots.iter().any(|e| e == *k))
+            })
+            .map(|(k, _)| k.clone())
             .collect()
     } else {
         opts.depots
@@ -892,6 +919,7 @@ pub async fn verify_and_repair<F>(
     game_dir: &Path,
     cdn_url: &str,
     channel: &str,
+    enabled_optional_depots: Vec<String>,
     cancel: Arc<AtomicBool>,
     on_progress: F,
 ) -> Result<SyncResult>
@@ -902,9 +930,48 @@ where
         cdn_url: cdn_url.to_string(),
         channel: channel.to_string(),
         depots: Vec::new(),
+        enabled_optional_depots,
         force_verify: true,
     };
     install_or_update(game_dir, &opts, cancel, on_progress).await
+}
+
+/// Remove all files owned by an optional depot (e.g. `hd-textures`) to reclaim disk space.
+pub fn uninstall_optional_depot(game_dir: &Path, depot_name: &str) -> Result<usize> {
+    let mut state = load_installed_state(game_dir);
+    let mut removed = 0usize;
+
+    if let Some(files) = state.depot_files.remove(depot_name) {
+        for rel in files {
+            let p = target_path(game_dir, &rel);
+            if p.exists() && fs::remove_file(&p).is_ok() {
+                removed += 1;
+            }
+            state.files.remove(&rel);
+        }
+    }
+
+    // Fallback cleanup if `hd-textures` was downloaded manually before state.json tracked it
+    if depot_name == "hd-textures" {
+        let paks_dir = game_dir.join("paks").join("Win64");
+        if let Ok(entries) = fs::read_dir(&paks_dir) {
+            for entry in entries.flatten() {
+                let p = entry.path();
+                if let Some(name) = p.file_name().and_then(|n| n.to_str()) {
+                    let lower = name.to_ascii_lowercase();
+                    if lower.ends_with(".opt.starpak") && lower != "pc_fs.opt.starpak" {
+                        if fs::remove_file(&p).is_ok() {
+                            removed += 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    state.depot_builds.remove(depot_name);
+    save_installed_state(game_dir, &state)?;
+    Ok(removed)
 }
 
 /// Download & verify the latest `launcher.exe` from the `"launcher"` depot to `dest_new_path`.

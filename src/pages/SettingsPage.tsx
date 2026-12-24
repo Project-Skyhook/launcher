@@ -44,6 +44,8 @@ interface SettingsPageProps {
   onSyncGame: (forceVerify: boolean) => void;
   onCancelSync: () => void;
   onSelfUpdate: () => void;
+  onToggleOptionalDepot: (depot: string) => void;
+  onUninstallOptionalDepot: (depot: string) => void;
   onReset: () => void;
   onOpenFolder: (subpath: string) => void;
   onBackHome: () => void;
@@ -82,6 +84,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   onSyncGame,
   onCancelSync,
   onSelfUpdate,
+  onToggleOptionalDepot,
+  onUninstallOptionalDepot,
   onReset,
   onOpenFolder,
   onBackHome,
@@ -590,33 +594,106 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   </div>
 
                   {updateInfo?.reachable && updateInfo.depots.length > 0 && (
-                    <div className="space-y-1.5 pt-1">
-                      <div className="text-[11px] text-white/45">Channel Depots</div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-                        {updateInfo.depots.map((d) => (
-                          <div
-                            key={d.depot}
-                            className="rounded-xl px-3 py-2 bg-black/35 border border-white/10 flex items-center justify-between gap-2"
-                          >
-                            <div className="min-w-0">
-                              <div className="font-mono font-semibold text-white">
-                                {d.depot}
+                    <div className="space-y-3 pt-1">
+                      <div className="space-y-1.5">
+                        <div className="text-[11px] text-white/45">Required Depots</div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                          {updateInfo.depots
+                            .filter((d) => !d.optional)
+                            .map((d) => (
+                              <div
+                                key={d.depot}
+                                className="rounded-xl px-3 py-2 bg-black/35 border border-white/10 flex items-center justify-between gap-2"
+                              >
+                                <div className="min-w-0">
+                                  <div className="font-mono font-semibold text-white">
+                                    {d.depot}
+                                  </div>
+                                  <div className="text-[10px] text-white/45 truncate">
+                                    {d.fileCount} files · {fmtSize(d.compressedSize)}
+                                  </div>
+                                </div>
+                                <span
+                                  className="text-[10px] font-medium shrink-0"
+                                  style={{
+                                    color: d.needsUpdate ? "#fcd37a" : "#6ce9a6",
+                                  }}
+                                >
+                                  {d.needsUpdate ? "Update ready" : "Current ✓"}
+                                </span>
                               </div>
-                              <div className="text-[10px] text-white/45 truncate">
-                                {d.fileCount} files · {fmtSize(d.compressedSize)}
-                              </div>
-                            </div>
-                            <span
-                              className="text-[10px] font-medium shrink-0"
-                              style={{
-                                color: d.needsUpdate ? "#fcd37a" : "#6ce9a6",
-                              }}
-                            >
-                              {d.needsUpdate ? "Update ready" : "Current ✓"}
-                            </span>
-                          </div>
-                        ))}
+                            ))}
+                        </div>
                       </div>
+
+                      {updateInfo.depots.some((d) => d.optional) && (
+                        <div className="space-y-1.5">
+                          <div className="text-[11px] text-white/45">
+                            Optional Content
+                          </div>
+                          <div className="space-y-2 text-[11px]">
+                            {updateInfo.depots
+                              .filter((d) => d.optional)
+                              .map((d) => {
+                                const enabled = (
+                                  settings.enabledOptionalDepots ?? []
+                                ).includes(d.depot);
+                                const label =
+                                  d.depot === "hd-textures"
+                                    ? "HD Texture Pack"
+                                    : d.depot;
+                                return (
+                                  <div
+                                    key={d.depot}
+                                    className="rounded-xl px-3.5 py-2.5 bg-black/35 border border-white/10 flex items-center justify-between gap-3"
+                                  >
+                                    <div className="min-w-0">
+                                      <div className="font-medium text-white flex items-center gap-2">
+                                        <span>{label}</span>
+                                        <span className="font-mono text-[10px] text-white/45">
+                                          +{fmtSize(d.compressedSize)}
+                                        </span>
+                                      </div>
+                                      <div className="text-[10px] text-white/45 mt-0.5">
+                                        {d.installed
+                                          ? enabled && d.needsUpdate
+                                            ? "Installed · Update available"
+                                            : "Installed"
+                                          : enabled
+                                          ? "Enabled · Click Install Update to download"
+                                          : "Not installed (optional)"}
+                                      </div>
+                                    </div>
+                                    <div className="flex items-center gap-2 shrink-0">
+                                      {d.installed && !syncing && (
+                                        <button
+                                          onClick={() =>
+                                            onUninstallOptionalDepot(d.depot)
+                                          }
+                                          className="sub-btn px-2.5 py-1 rounded-lg text-[10px] text-[#fda29b] cursor-pointer"
+                                        >
+                                          Remove
+                                        </button>
+                                      )}
+                                      <button
+                                        onClick={() =>
+                                          onToggleOptionalDepot(d.depot)
+                                        }
+                                        disabled={syncing}
+                                        className="cursor-pointer disabled:opacity-40"
+                                        title={`Enable or disable ${label}`}
+                                      >
+                                        <span
+                                          className={`sw ${enabled ? "on" : ""}`}
+                                        />
+                                      </button>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
