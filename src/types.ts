@@ -1,6 +1,5 @@
 export type LaunchMode = "gamesdk" | "client" | "range" | "dedicated";
 export type WindowMode = "fullscreen" | "borderless" | "windowed";
-export type ConsoleMode = "overlay" | "wconsole" | "noconsole";
 export type AccentId = "violet" | "crimson" | "mono" | "amber" | "cyan";
 export type NavTab = "home" | "settings" | "server" | "tools";
 
@@ -27,7 +26,7 @@ export interface LauncherSettings {
   highPriority: boolean;
   showFps: boolean;
   showPos: boolean;
-  consoleMode: ConsoleMode;
+  externalConsole: boolean;
   devMode: boolean;
   devSdk: boolean;
   multipleInstances: boolean;
@@ -87,7 +86,7 @@ export const DEFAULT_SETTINGS: LauncherSettings = {
   highPriority: false,
   showFps: false,
   showPos: false,
-  consoleMode: "overlay",
+  externalConsole: false,
   devMode: false,
   devSdk: false,
   multipleInstances: false,

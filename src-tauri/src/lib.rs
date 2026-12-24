@@ -59,7 +59,8 @@ pub struct LauncherSettings {
     pub high_priority: bool,
     pub show_fps: bool,
     pub show_pos: bool,
-    pub console_mode: String, // "overlay" | "wconsole" | "noconsole"
+    #[serde(default)]
+    pub external_console: bool,
     pub dev_mode: bool,
     pub dev_sdk: bool,
     pub multiple_instances: bool,
@@ -84,7 +85,7 @@ impl Default for LauncherSettings {
             high_priority: false,
             show_fps: false,
             show_pos: false,
-            console_mode: "overlay".to_string(),
+            external_console: false,
             dev_mode: false,
             dev_sdk: false,
             multiple_instances: false,
@@ -273,6 +274,15 @@ fn build_game_args(settings: &LauncherSettings) -> (String, Vec<String>) {
 
     let mut args = read_startup_cfg_args(game_dir, cfg_name);
 
+    // Tell gamesdk.dll we launched via Skyhook Launcher so it does NOT auto-append startup_default.cfg
+    // (which contains -wconsole and forces an external console window to pop up!).
+    if !args.iter().any(|a| a.eq_ignore_ascii_case("-launcher")) {
+        args.insert(0, "-launcher".into());
+    }
+
+    // Strip any -wconsole / -noconsole from the startup cfg so the launcher's External Console toggle wins
+    args.retain(|a| !a.eq_ignore_ascii_case("-wconsole") && !a.eq_ignore_ascii_case("-noconsole"));
+
     // Ensure -noserverdll for client-only even if startup cfg was customized
     if settings.launch_mode == "client" && !args.iter().any(|a| a.eq_ignore_ascii_case("-noserverdll"))
     {
@@ -319,16 +329,10 @@ fn build_game_args(settings: &LauncherSettings) -> (String, Vec<String>) {
         }
     }
 
-    match settings.console_mode.as_str() {
-        "wconsole" => {
-            if !args.iter().any(|a| a == "-wconsole") {
-                args.push("-wconsole".into());
-            }
-        }
-        "noconsole" => {
-            args.push("-noconsole".into());
-        }
-        _ => {}
+    if settings.external_console {
+        args.push("-wconsole".into());
+    } else {
+        args.push("-noconsole".into());
     }
 
     if settings.high_priority {
@@ -380,6 +384,9 @@ fn build_dedicated_args(settings: &LauncherSettings) -> (String, Vec<String>) {
     let game_dir = Path::new(&settings.game_dir);
     let ds = &settings.dedicated;
     let mut args = read_startup_cfg_args(game_dir, "startup_dedi_retail.cfg");
+    if !args.iter().any(|a| a.eq_ignore_ascii_case("-launcher")) {
+        args.insert(0, "-launcher".into());
+    }
 
     if ds.ansi_color && !args.iter().any(|a| a == "-ansicolor") {
         args.push("-ansicolor".into());

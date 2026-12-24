@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 import {
   AccentId,
-  ConsoleMode,
   GameValidation,
   LauncherSettings,
   WindowMode,
@@ -363,28 +362,14 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   </p>
                 </div>
 
-                <div className="space-y-2">
-                  <div className="text-white/65 font-medium">Console Mode</div>
-                  <div className="grid grid-cols-3 gap-2.5">
-                    {(
-                      [
-                        { id: "overlay", label: "In-Game Overlay" },
-                        { id: "wconsole", label: "External Window" },
-                        { id: "noconsole", label: "Hidden" },
-                      ] as { id: ConsoleMode; label: string }[]
-                    ).map((cm) => (
-                      <button
-                        key={cm.id}
-                        onClick={() => onUpdate({ consoleMode: cm.id })}
-                        className={`sub-btn py-2.5 rounded-xl cursor-pointer ${
-                          settings.consoleMode === cm.id ? "seg-on" : ""
-                        }`}
-                      >
-                        {cm.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                <ToggleRow
+                  title="External Console"
+                  subtitle="-wconsole · Open a separate Windows console window alongside the game"
+                  checked={settings.externalConsole}
+                  onToggle={() =>
+                    onUpdate({ externalConsole: !settings.externalConsole })
+                  }
+                />
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <ToggleRow
