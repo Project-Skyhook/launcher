@@ -56,12 +56,12 @@ interface SettingsPageProps {
   onToast: (msg: string) => void;
 }
 
-const ACCENTS: { id: AccentId; name: string; color: string }[] = [
-  { id: "violet", name: "Rift Violet", color: "#a855f7" },
-  { id: "crimson", name: "Apex Crimson", color: "#e53e3e" },
-  { id: "mono", name: "Monochrome", color: "#f3f5fa" },
-  { id: "amber", name: "Ember Gold", color: "#f09a2b" },
-  { id: "cyan", name: "Phase Cyan", color: "#2cd4bf" },
+const ACCENTS: { id: AccentId; name: string; sub: string; primary: string; secondary: string }[] = [
+  { id: "violet", name: "Upheaval", sub: "Season 21 · Magenta & Cyan", primary: "#b832e8", secondary: "#2dd4bf" },
+  { id: "crimson", name: "Breakout", sub: "Season 20 · Crimson & Sky", primary: "#dc2626", secondary: "#38bdf8" },
+  { id: "cyan", name: "Shockwave", sub: "Season 22 · Cyan & Violet", primary: "#06b6d4", secondary: "#c084fc" },
+  { id: "amber", name: "Ember Gold", sub: "Apex Gold & Amber", primary: "#f59e0b", secondary: "#fde047" },
+  { id: "mono", name: "Tactical Slate", sub: "Clean Monochrome", primary: "#e2e8f0", secondary: "#94a3b8" },
 ];
 
 const PANES = [
@@ -115,6 +115,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       setUnlocking(false);
     }
   };
+
   const ToggleRow = ({
     title,
     subtitle,
@@ -128,13 +129,15 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   }) => (
     <button
       onClick={onToggle}
-      className="panel-card rounded-xl px-4 py-3 flex items-center justify-between gap-3 cursor-pointer hover:border-white/20 transition text-left"
+      className="panel-card px-4 py-3 flex items-center justify-between gap-3 cursor-pointer hover:border-white/30 transition text-left"
     >
-      <div>
-        <div className="font-medium text-white">{title}</div>
+      <div className="min-w-0">
+        <div className="font-apex text-[13px] font-semibold tracking-[0.06em] uppercase text-white">
+          {title}
+        </div>
         <div className="text-[11px] text-white/45 mt-0.5">{subtitle}</div>
       </div>
-      <span className={`sw ${checked ? "on" : ""}`} />
+      <span className={`s21-check ${checked ? "on" : ""}`} />
     </button>
   );
 
@@ -153,16 +156,16 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   ];
 
   return (
-    <section className="relative z-20 flex-1 min-h-0 page-surface border-t border-white/10 flex flex-col">
+    <section className="relative z-20 flex-1 min-h-0 s21-surface flex flex-col">
       <div className="flex-1 min-h-0 flex flex-col sm:flex-row">
-        {/* Left Category Rail */}
+        {/* Left Tactical Category Rail */}
         <aside
-          className="sm:w-56 shrink-0 border-b sm:border-b-0 sm:border-r border-white/10 p-4 flex sm:flex-col justify-between gap-2"
-          style={{ background: "rgba(0, 0, 0, 0.24)" }}
+          className="sm:w-56 shrink-0 border-b sm:border-b-0 sm:border-r border-white/12 p-3.5 flex sm:flex-col justify-between gap-2"
+          style={{ background: "rgba(8, 10, 16, 0.55)" }}
         >
           <div className="flex sm:flex-col gap-1 overflow-x-auto sm:overflow-visible text-xs">
-            <div className="hidden sm:block px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/35">
-              Launch Settings
+            <div className="hidden sm:block px-3 pb-2 font-apex text-[11px] font-semibold uppercase tracking-[0.22em] text-white/40">
+              Configuration
             </div>
             {PANES.map((p) => {
               const Icon = p.icon;
@@ -171,10 +174,10 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 <button
                   key={p.id}
                   onClick={() => onChangePane(p.id)}
-                  className={`px-3 py-2.5 rounded-xl text-left cursor-pointer border border-transparent whitespace-nowrap flex items-center gap-2.5 transition ${
+                  className={`px-3 py-2.5 text-left cursor-pointer border border-transparent whitespace-nowrap flex items-center gap-2.5 transition font-apex tracking-[0.1em] uppercase text-[13px] ${
                     on
                       ? "seg-on"
-                      : "text-white/65 hover:text-white hover:bg-white/5"
+                      : "text-white/65 hover:text-white hover:bg-white/[0.06]"
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0 opacity-85" />
@@ -187,7 +190,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           <div className="hidden sm:block pt-3 border-t border-white/10">
             <button
               onClick={onReset}
-              className="sub-btn w-full py-2 px-3 rounded-xl text-xs cursor-pointer flex items-center justify-center gap-1.5"
+              className="sub-btn w-full py-2 px-3 text-xs cursor-pointer flex items-center justify-center gap-1.5 font-apex tracking-[0.12em] uppercase"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset Defaults
@@ -200,22 +203,26 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           <div className="max-w-2xl space-y-6">
             {activePane === "display" && (
               <div className="space-y-6">
-                <div>
-                  <h2 className="text-lg font-bold text-white">Display &amp; Video</h2>
+                <div className="border-b border-white/12 pb-3">
+                  <h2 className="font-apex text-2xl font-bold tracking-[0.1em] uppercase text-white">
+                    Display &amp; Video
+                  </h2>
                   <p className="text-xs text-white/50 mt-0.5">
-                    Configure window mode, resolution, frame cap, and performance overlays.
+                    Configure window mode, resolution, frame cap, and HUD performance counters.
                   </p>
                 </div>
 
                 <div className="space-y-2">
-                  <div className="text-white/65 font-medium">Window Mode</div>
-                  <div className="grid grid-cols-3 gap-2.5">
+                  <div className="font-apex text-xs tracking-[0.16em] uppercase text-white/65">
+                    Window Mode
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
                     {(["fullscreen", "borderless", "windowed"] as WindowMode[]).map(
                       (wm) => (
                         <button
                           key={wm}
                           onClick={() => onUpdate({ windowMode: wm })}
-                          className={`sub-btn py-2.5 rounded-xl cursor-pointer capitalize ${
+                          className={`sub-btn py-2.5 cursor-pointer font-apex tracking-[0.12em] uppercase ${
                             settings.windowMode === wm ? "seg-on" : ""
                           }`}
                         >
@@ -228,11 +235,13 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <div className="text-white/65 font-medium">Resolution</div>
+                    <div className="font-apex text-xs tracking-[0.16em] uppercase text-white/65">
+                      Resolution
+                    </div>
                     <select
                       value={settings.resolution}
                       onChange={(e) => onUpdate({ resolution: e.target.value })}
-                      className="field-inp w-full rounded-xl px-3.5 py-2.5 cursor-pointer"
+                      className="field-inp w-full px-3.5 py-2.5 cursor-pointer"
                     >
                       <option value="Native">Monitor Native</option>
                       <option value="1920x1080">1920 × 1080 (16:9)</option>
@@ -243,8 +252,13 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   </div>
                   <div className="space-y-2">
                     <div className="flex justify-between">
-                      <span className="text-white/65 font-medium">Frame Rate Limit</span>
-                      <span className="font-mono font-semibold text-white">
+                      <span className="font-apex text-xs tracking-[0.16em] uppercase text-white/65">
+                        Frame Rate Limit
+                      </span>
+                      <span
+                        className="font-mono font-semibold"
+                        style={{ color: "var(--ac2)" }}
+                      >
                         {settings.fpsCap === 0 ? "Unlimited" : `${settings.fpsCap} FPS`}
                       </span>
                     </div>
@@ -259,7 +273,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                       }
                       className="gd-range w-full mt-2.5"
                     />
-                    <div className="flex justify-between text-[10px] text-white/35 font-mono">
+                    <div className="flex justify-between text-[10px] text-white/40 font-mono">
                       <span>Unlimited</span>
                       <span>144</span>
                       <span>240</span>
@@ -268,7 +282,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                   <ToggleRow
                     title="Skip Intro Videos"
                     subtitle="-novid"
@@ -301,8 +315,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
             {activePane === "launch" && (
               <div className="space-y-6">
-                <div>
-                  <h2 className="text-lg font-bold text-white">
+                <div className="border-b border-white/12 pb-3">
+                  <h2 className="font-apex text-2xl font-bold tracking-[0.1em] uppercase text-white">
                     Launch &amp; Direct Map Boot
                   </h2>
                   <p className="text-xs text-white/50 mt-0.5">
@@ -325,11 +339,13 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   }`}
                 >
                   <div className="space-y-1.5">
-                    <div className="text-white/65 font-medium">Map</div>
+                    <div className="font-apex text-xs tracking-[0.16em] uppercase text-white/65">
+                      Map
+                    </div>
                     <select
                       value={settings.bootMap}
                       onChange={(e) => onUpdate({ bootMap: e.target.value })}
-                      className="field-inp w-full rounded-xl px-3.5 py-2.5 font-mono text-[11px]"
+                      className="field-inp w-full px-3.5 py-2.5 font-mono text-[11px]"
                     >
                       {maps.map((m) => (
                         <option key={m} value={m}>
@@ -339,13 +355,15 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                     </select>
                   </div>
                   <div className="space-y-1.5">
-                    <div className="text-white/65 font-medium">Playlist</div>
+                    <div className="font-apex text-xs tracking-[0.16em] uppercase text-white/65">
+                      Playlist
+                    </div>
                     <select
                       value={settings.bootPlaylist}
                       onChange={(e) =>
                         onUpdate({ bootPlaylist: e.target.value })
                       }
-                      className="field-inp w-full rounded-xl px-3.5 py-2.5 font-mono text-[11px]"
+                      className="field-inp w-full px-3.5 py-2.5 font-mono text-[11px]"
                     >
                       {playlists.map((pl) => (
                         <option key={pl} value={pl}>
@@ -357,7 +375,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 </div>
 
                 <div className="space-y-2">
-                  <div className="text-white/65 font-medium">
+                  <div className="font-apex text-xs tracking-[0.16em] uppercase text-white/65">
                     Extra Launch Arguments
                   </div>
                   <input
@@ -365,25 +383,27 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                     value={settings.extraArgs}
                     onChange={(e) => onUpdate({ extraArgs: e.target.value })}
                     placeholder="e.g. +sv_cheats 1 +togglebrowser"
-                    className="field-inp w-full rounded-xl px-3.5 py-2.5 font-mono text-[11px]"
+                    className="field-inp w-full px-3.5 py-2.5 font-mono text-[11px]"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-[11px] text-white/45">
-                    <span>Effective Command Line</span>
+                  <div className="flex items-center justify-between text-[11px] text-white/50">
+                    <span className="font-apex tracking-[0.14em] uppercase">
+                      Effective Command Line
+                    </span>
                     <button
                       onClick={() => {
                         navigator.clipboard?.writeText(cliPreview).catch(() => {});
                         onToast("Copied command line");
                       }}
-                      className="text-white/80 hover:text-white cursor-pointer flex items-center gap-1"
+                      className="text-white/80 hover:text-[var(--ac2)] cursor-pointer flex items-center gap-1"
                     >
                       <Copy className="w-3 h-3" />
                       Copy CLI
                     </button>
                   </div>
-                  <div className="rounded-xl p-3.5 bg-black/45 border border-white/10 font-mono text-[11px] text-white/75 break-all select-text">
+                  <div className="p-3.5 bg-black/55 border border-white/12 font-mono text-[11px] text-white/75 break-all select-text">
                     {cliPreview}
                   </div>
                 </div>
@@ -392,12 +412,12 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
             {activePane === "developer" && (
               <div className="space-y-6">
-                <div>
-                  <h2 className="text-lg font-bold text-white">
+                <div className="border-b border-white/12 pb-3">
+                  <h2 className="font-apex text-2xl font-bold tracking-[0.1em] uppercase text-white">
                     Console &amp; Developer Flags
                   </h2>
                   <p className="text-xs text-white/50 mt-0.5">
-                    Control the SDK overlay, external debug console, and multi-instance testing.
+                    Control external debug console, developer mode, and multi-instance testing.
                   </p>
                 </div>
 
@@ -410,7 +430,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   }
                 />
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <ToggleRow
                     title="Developer Mode"
                     subtitle="-dev (uses startup_dev.cfg)"
@@ -447,19 +467,21 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
             {activePane === "install" && (
               <div className="space-y-6">
-                <div>
-                  <h2 className="text-lg font-bold text-white">
+                <div className="border-b border-white/12 pb-3">
+                  <h2 className="font-apex text-2xl font-bold tracking-[0.1em] uppercase text-white">
                     Game Installation &amp; Updates
                   </h2>
                   <p className="text-xs text-white/50 mt-0.5">
-                    Manage your Season 3 directory, Cloudflare R2 depot channel, delta updates, and BLAKE3 verification.
+                    Manage your Skyhook install, depot branch, optional content, and BLAKE3 verification.
                   </p>
                 </div>
 
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-white/65 font-medium">Install Directory</span>
-                    <span className="text-[10px] text-white/40">
+                    <span className="font-apex text-xs tracking-[0.16em] uppercase text-white/65">
+                      Install Directory
+                    </span>
+                    <span className="text-[10px] text-white/40 font-mono">
                       Bound to launcher.exe location
                     </span>
                   </div>
@@ -468,11 +490,11 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                       type="text"
                       value={settings.gameDir}
                       readOnly
-                      className="field-inp flex-1 rounded-xl px-3.5 py-2.5 font-mono text-[11px] opacity-85 select-all"
+                      className="field-inp flex-1 px-3.5 py-2.5 font-mono text-[11px] opacity-85 select-all"
                     />
                     <button
                       onClick={() => onOpenFolder("")}
-                      className="sub-btn px-4 rounded-xl cursor-pointer font-medium"
+                      className="sub-btn px-4 cursor-pointer font-apex tracking-[0.12em] uppercase"
                     >
                       Open
                     </button>
@@ -480,13 +502,13 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 </div>
 
                 {/* Updates & Depots Panel */}
-                <div className="panel-card rounded-2xl p-4 space-y-4">
+                <div className="panel-card p-4 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <div className="font-semibold text-white">
+                      <div className="font-apex text-sm font-bold tracking-[0.1em] uppercase text-white">
                         Depot Distribution (FastCDC + BLAKE3)
                       </div>
-                      <div className="text-[11px] text-white/45 mt-0.5">
+                      <div className="text-[11px] text-white/50 mt-0.5">
                         {updateInfo?.reachable
                           ? `Channel "${updateInfo.channel}" · Remote build ${updateInfo.remoteBuild}${
                               updateInfo.localBuild
@@ -505,7 +527,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                           <button
                             key={ch}
                             onClick={() => onSelectChannel(ch, "")}
-                            className={`sub-btn px-3 py-1.5 rounded-lg cursor-pointer capitalize text-[11px] ${
+                            className={`sub-btn px-3 py-1.5 cursor-pointer font-apex tracking-[0.12em] uppercase text-[11px] ${
                               active ? "seg-on" : ""
                             }`}
                           >
@@ -520,7 +542,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                         return (
                           <div
                             key={u.name}
-                            className={`sub-btn rounded-lg flex items-center text-[11px] overflow-hidden ${
+                            className={`sub-btn flex items-center text-[11px] overflow-hidden ${
                               active ? "seg-on" : ""
                             }`}
                           >
@@ -528,9 +550,9 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                               onClick={() =>
                                 onSelectChannel(u.name, u.password)
                               }
-                              className="px-2.5 py-1.5 cursor-pointer flex items-center gap-1"
+                              className="px-2.5 py-1.5 cursor-pointer flex items-center gap-1 font-apex tracking-[0.1em] uppercase"
                             >
-                              <Lock className="w-2.5 h-2.5 opacity-75" />
+                              <Lock className="w-2.5 h-2.5 opacity-80" />
                               <span>{u.name}</span>
                             </button>
                             <button
@@ -548,16 +570,16 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
                   {/* Private Beta Access Code Unlock Row */}
                   <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                    <div className="flex items-center gap-1.5 text-[11px] text-white/45 shrink-0">
+                    <div className="flex items-center gap-1.5 text-[11px] text-white/50 shrink-0 font-apex tracking-[0.1em] uppercase">
                       <Lock className="w-3 h-3" />
-                      <span>Private branch:</span>
+                      <span>Private Branch</span>
                     </div>
                     <input
                       type="text"
                       value={privBranch}
                       onChange={(e) => setPrivBranch(e.target.value)}
                       placeholder="branch (e.g. dev)"
-                      className="field-inp w-32 rounded-lg px-2.5 py-1.5 font-mono text-[11px]"
+                      className="field-inp w-32 px-2.5 py-1.5 font-mono text-[11px]"
                     />
                     <input
                       type="password"
@@ -567,25 +589,29 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                         if (e.key === "Enter") handleUnlockSubmit();
                       }}
                       placeholder="access code"
-                      className="field-inp flex-1 min-w-[130px] rounded-lg px-2.5 py-1.5 font-mono text-[11px]"
+                      className="field-inp flex-1 min-w-[130px] px-2.5 py-1.5 font-mono text-[11px]"
                     />
                     <button
                       onClick={handleUnlockSubmit}
-                      disabled={unlocking || !privBranch.trim() || !privCode.trim()}
-                      className="sub-btn px-3 py-1.5 rounded-lg cursor-pointer text-[11px] font-medium disabled:opacity-40"
+                      disabled={
+                        unlocking || !privBranch.trim() || !privCode.trim()
+                      }
+                      className="sub-btn px-3 py-1.5 cursor-pointer font-apex tracking-[0.12em] uppercase text-[11px] disabled:opacity-40"
                     >
                       {unlocking ? "Checking..." : "Unlock"}
                     </button>
                   </div>
 
                   <div className="space-y-1.5">
-                    <div className="text-[11px] text-white/50">CDN Endpoint</div>
+                    <div className="font-apex text-[11px] tracking-[0.16em] uppercase text-white/50">
+                      CDN Endpoint
+                    </div>
                     <input
                       type="text"
                       value={settings.cdnUrl}
                       onChange={(e) => onUpdate({ cdnUrl: e.target.value })}
                       placeholder="https://skyhook.zeex64.com"
-                      className="field-inp w-full rounded-xl px-3 py-2 font-mono text-[11px]"
+                      className="field-inp w-full px-3 py-2 font-mono text-[11px]"
                     />
                   </div>
 
@@ -602,15 +628,16 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                           {Math.round(syncProgress.percent)}%
                         </span>
                       </div>
-                      <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                      <div className="w-full h-1.5 bg-white/10 overflow-hidden">
                         <div
-                          className="h-full rounded-full transition-all duration-200"
+                          className="h-full transition-all duration-200"
                           style={{
                             width: `${Math.max(
                               2,
                               Math.min(100, syncProgress.percent)
                             )}%`,
-                            background: "var(--ac)",
+                            background:
+                              "linear-gradient(90deg, var(--action) 0%, var(--ac2) 100%)",
                           }}
                         />
                       </div>
@@ -621,7 +648,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                     <button
                       onClick={onCheckUpdates}
                       disabled={checkingUpdates || syncing}
-                      className="sub-btn px-3.5 py-2 rounded-xl cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+                      className="sub-btn px-3.5 py-2 cursor-pointer flex items-center gap-1.5 font-apex tracking-[0.1em] uppercase disabled:opacity-50"
                     >
                       <RefreshCw
                         className={`w-3.5 h-3.5 ${
@@ -636,26 +663,28 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                         {updateInfo?.reachable && updateInfo.updateAvailable && (
                           <button
                             onClick={() => onSyncGame(false)}
-                            className="play-btn px-3.5 py-2 rounded-xl cursor-pointer font-semibold flex items-center gap-1.5"
+                            className="play-btn px-4 py-2 cursor-pointer font-bold flex items-center gap-1.5"
                           >
                             <Download className="w-3.5 h-3.5" />
-                            {updateInfo.isInstalled ? "Install Update" : "Install Game"}
+                            {updateInfo.isInstalled
+                              ? "Install Update"
+                              : "Install Game"}
                           </button>
                         )}
                         <button
                           onClick={() => onSyncGame(true)}
                           disabled={!updateInfo?.reachable}
-                          className="sub-btn px-3.5 py-2 rounded-xl cursor-pointer flex items-center gap-1.5 disabled:opacity-40"
+                          className="sub-btn px-3.5 py-2 cursor-pointer flex items-center gap-1.5 font-apex tracking-[0.1em] uppercase disabled:opacity-40"
                           title="Scan every file's BLAKE3 hash and re-download only missing or corrupted chunks"
                         >
                           <ShieldCheck className="w-3.5 h-3.5" />
-                          Verify &amp; Repair Files
+                          Verify &amp; Repair
                         </button>
                         {updateInfo?.reachable &&
                           updateInfo.launcherUpdateAvailable && (
                             <button
                               onClick={onSelfUpdate}
-                              className="sub-btn px-3.5 py-2 rounded-xl cursor-pointer text-white"
+                              className="sub-btn px-3.5 py-2 cursor-pointer text-white font-apex tracking-[0.1em] uppercase"
                             >
                               Update Launcher
                             </button>
@@ -664,7 +693,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                     ) : (
                       <button
                         onClick={onCancelSync}
-                        className="sub-btn px-3.5 py-2 rounded-xl cursor-pointer text-[#fda29b]"
+                        className="sub-btn px-3.5 py-2 cursor-pointer text-[#fda29b] font-apex tracking-[0.1em] uppercase"
                       >
                         Cancel Sync
                       </button>
@@ -674,30 +703,35 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   {updateInfo?.reachable && updateInfo.depots.length > 0 && (
                     <div className="space-y-3 pt-1">
                       <div className="space-y-1.5">
-                        <div className="text-[11px] text-white/45">Required Depots</div>
+                        <div className="font-apex text-[11px] tracking-[0.16em] uppercase text-white/45">
+                          Required Depots
+                        </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
                           {updateInfo.depots
                             .filter((d) => !d.optional)
                             .map((d) => (
                               <div
                                 key={d.depot}
-                                className="rounded-xl px-3 py-2 bg-black/35 border border-white/10 flex items-center justify-between gap-2"
+                                className="px-3 py-2 bg-black/45 border border-white/12 flex items-center justify-between gap-2"
                               >
                                 <div className="min-w-0">
                                   <div className="font-mono font-semibold text-white">
                                     {d.depot}
                                   </div>
                                   <div className="text-[10px] text-white/45 truncate">
-                                    {d.fileCount} files · {fmtSize(d.compressedSize)}
+                                    {d.fileCount} files ·{" "}
+                                    {fmtSize(d.compressedSize)}
                                   </div>
                                 </div>
                                 <span
-                                  className="text-[10px] font-medium shrink-0"
+                                  className="font-apex text-[11px] tracking-wider uppercase font-semibold shrink-0"
                                   style={{
-                                    color: d.needsUpdate ? "#fcd37a" : "#6ce9a6",
+                                    color: d.needsUpdate
+                                      ? "#fcd37a"
+                                      : "var(--ac2)",
                                   }}
                                 >
-                                  {d.needsUpdate ? "Update ready" : "Current ✓"}
+                                  {d.needsUpdate ? "Update" : "Current"}
                                 </span>
                               </div>
                             ))}
@@ -706,7 +740,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
                       {updateInfo.depots.some((d) => d.optional) && (
                         <div className="space-y-1.5">
-                          <div className="text-[11px] text-white/45">
+                          <div className="font-apex text-[11px] tracking-[0.16em] uppercase text-white/45">
                             Optional Content
                           </div>
                           <div className="space-y-2 text-[11px]">
@@ -725,49 +759,48 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                                 return (
                                   <div
                                     key={d.depot}
-                                    className="rounded-xl px-3.5 py-2.5 bg-black/35 border border-white/10 flex items-center justify-between gap-3"
+                                    className="px-3.5 py-2.5 bg-black/45 border border-white/12 hover:border-white/25 transition flex items-center justify-between gap-3"
                                   >
-                                    <div className="min-w-0">
-                                      <div className="font-medium text-white flex items-center gap-2">
-                                        <span>{label}</span>
-                                        <span className="font-mono text-[10px] text-white/45">
-                                          +{fmtSize(d.compressedSize)}
-                                        </span>
+                                    <button
+                                      onClick={() =>
+                                        !syncing && onToggleOptionalDepot(d.depot)
+                                      }
+                                      disabled={syncing}
+                                      className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer disabled:opacity-40"
+                                    >
+                                      <span
+                                        className={`s21-check ${
+                                          enabled ? "on" : ""
+                                        }`}
+                                      />
+                                      <div className="min-w-0">
+                                        <div className="font-apex text-[13px] font-semibold tracking-[0.06em] uppercase text-white flex items-center gap-2">
+                                          <span>{label}</span>
+                                          <span className="font-mono text-[10px] text-white/50">
+                                            +{fmtSize(d.compressedSize)}
+                                          </span>
+                                        </div>
+                                        <div className="text-[10px] text-white/45 mt-0.5">
+                                          {d.installed
+                                            ? enabled && d.needsUpdate
+                                              ? "Installed · Update available"
+                                              : "Installed"
+                                            : enabled
+                                            ? "Enabled · Click Install Update to download"
+                                            : "Not installed (optional)"}
+                                        </div>
                                       </div>
-                                      <div className="text-[10px] text-white/45 mt-0.5">
-                                        {d.installed
-                                          ? enabled && d.needsUpdate
-                                            ? "Installed · Update available"
-                                            : "Installed"
-                                          : enabled
-                                          ? "Enabled · Click Install Update to download"
-                                          : "Not installed (optional)"}
-                                      </div>
-                                    </div>
-                                    <div className="flex items-center gap-2 shrink-0">
-                                      {d.installed && !syncing && (
-                                        <button
-                                          onClick={() =>
-                                            onUninstallOptionalDepot(d.depot)
-                                          }
-                                          className="sub-btn px-2.5 py-1 rounded-lg text-[10px] text-[#fda29b] cursor-pointer"
-                                        >
-                                          Remove
-                                        </button>
-                                      )}
+                                    </button>
+                                    {d.installed && !syncing && (
                                       <button
                                         onClick={() =>
-                                          onToggleOptionalDepot(d.depot)
+                                          onUninstallOptionalDepot(d.depot)
                                         }
-                                        disabled={syncing}
-                                        className="cursor-pointer disabled:opacity-40"
-                                        title={`Enable or disable ${label}`}
+                                        className="sub-btn px-2.5 py-1 text-[10px] text-[#fda29b] cursor-pointer font-apex tracking-[0.1em] uppercase shrink-0"
                                       >
-                                        <span
-                                          className={`sw ${enabled ? "on" : ""}`}
-                                        />
+                                        Remove
                                       </button>
-                                    </div>
+                                    )}
                                   </div>
                                 );
                               })}
@@ -779,7 +812,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 </div>
 
                 {validation && (
-                  <div className="grid grid-cols-2 gap-2.5 text-[11px]">
+                  <div className="grid grid-cols-2 gap-2 text-[11px]">
                     {[
                       ["r5apex.exe", validation.hasR5apex],
                       ["r5apex_ds.exe", validation.hasR5apexDs],
@@ -790,32 +823,32 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                     ].map(([name, ok]) => (
                       <div
                         key={name as string}
-                        className="panel-card rounded-xl px-3.5 py-2.5 flex items-center justify-between"
+                        className="panel-card px-3.5 py-2 flex items-center justify-between"
                       >
                         <span className="font-mono text-white/85">
                           {name as string}
                         </span>
                         <span
-                          className="font-medium"
-                          style={{ color: ok ? "#6ce9a6" : "#fda29b" }}
+                          className="font-apex tracking-wider uppercase font-semibold"
+                          style={{ color: ok ? "var(--ac2)" : "#fda29b" }}
                         >
-                          {ok ? "Found ✓" : "Missing"}
+                          {ok ? "Found" : "Missing"}
                         </span>
                       </div>
                     ))}
                   </div>
                 )}
 
-                <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     onClick={() => onOpenFolder("")}
-                    className="sub-btn px-4 py-2 rounded-xl cursor-pointer"
+                    className="sub-btn px-4 py-2 cursor-pointer font-apex tracking-[0.1em] uppercase"
                   >
                     Open Game Folder
                   </button>
                   <button
                     onClick={() => onOpenFolder("platform\\cfg\\system")}
-                    className="sub-btn px-4 py-2 rounded-xl cursor-pointer"
+                    className="sub-btn px-4 py-2 cursor-pointer font-apex tracking-[0.1em] uppercase"
                   >
                     Open System Configs
                   </button>
@@ -825,35 +858,50 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
             {activePane === "appearance" && (
               <div className="space-y-6">
-                <div>
-                  <h2 className="text-lg font-bold text-white">Appearance</h2>
+                <div className="border-b border-white/12 pb-3">
+                  <h2 className="font-apex text-2xl font-bold tracking-[0.1em] uppercase text-white">
+                    Season Theme Accent
+                  </h2>
                   <p className="text-xs text-white/50 mt-0.5">
-                    Pick the accent highlight color for buttons, sliders, and active controls.
+                    Pick your Apex season color theme across tabs, badges, and highlights.
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {ACCENTS.map((ac) => {
                     const active = settings.accent === ac.id;
                     return (
                       <button
                         key={ac.id}
                         onClick={() => onUpdate({ accent: ac.id })}
-                        className={`panel-card rounded-xl px-4 py-3 flex items-center justify-between cursor-pointer transition ${
-                          active ? "seg-on" : "hover:border-white/20"
+                        className={`panel-card px-4 py-3 flex items-center justify-between cursor-pointer transition text-left ${
+                          active ? "seg-on" : "hover:border-white/30"
                         }`}
                       >
                         <div className="flex items-center gap-3">
-                          <span
-                            className="w-4 h-4 rounded-full"
-                            style={{ background: ac.color }}
-                          />
-                          <span className="font-medium text-white">
-                            {ac.name}
-                          </span>
+                          <div className="flex items-center -space-x-1">
+                            <span
+                              className="w-3.5 h-3.5 rotate-45 border border-black/40"
+                              style={{ background: ac.primary }}
+                            />
+                            <span
+                              className="w-3.5 h-3.5 rotate-45 border border-black/40"
+                              style={{ background: ac.secondary }}
+                            />
+                          </div>
+                          <div>
+                            <div className="font-apex text-sm font-bold tracking-[0.1em] uppercase text-white">
+                              {ac.name}
+                            </div>
+                            <div className="text-[10px] text-white/45">
+                              {ac.sub}
+                            </div>
+                          </div>
                         </div>
                         {active && (
-                          <span className="text-[11px] text-white/80">Active</span>
+                          <span className="font-apex text-[10px] tracking-[0.16em] uppercase text-[var(--ac2)]">
+                            Active
+                          </span>
                         )}
                       </button>
                     );
@@ -865,25 +913,27 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
         </div>
       </div>
 
-      {/* Subtle Bottom Footer */}
+      {/* Bottom Action Footer */}
       <div
-        className="px-6 py-3 border-t border-white/10 flex items-center justify-between text-xs shrink-0"
-        style={{ background: "rgba(0, 0, 0, 0.28)" }}
+        className="px-6 py-3 border-t border-white/12 flex items-center justify-between text-xs shrink-0"
+        style={{ background: "rgba(8, 10, 16, 0.72)" }}
       >
-        <span className="text-white/45">Settings auto-saved locally</span>
+        <span className="text-white/45 font-apex tracking-[0.12em] uppercase text-[11px]">
+          Settings saved locally
+        </span>
         <div className="flex items-center gap-2">
           <button
             onClick={onBackHome}
-            className="sub-btn px-4 py-1.5 rounded-lg cursor-pointer"
+            className="sub-btn px-4 py-1.5 cursor-pointer font-apex tracking-[0.12em] uppercase"
           >
-            Back to Home
+            Back to Play
           </button>
           <button
             onClick={() => {
               onBackHome();
               onLaunch();
             }}
-            className="play-btn px-4 py-1.5 rounded-lg font-bold cursor-pointer"
+            className="play-btn px-5 py-1.5 font-bold cursor-pointer"
           >
             Play Now
           </button>

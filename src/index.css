@@ -2,50 +2,87 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ==========================================================================
+   Apex Legends Season 21 ("UPHEAVAL") Design Tokens
+   ========================================================================== */
 :root,
 [data-accent="violet"] {
-  --ac: #a855f7;
-  --ac-hover: #bc74ff;
-  --ac-glow: rgba(168, 85, 247, 0.42);
-  --ac-soft: rgba(168, 85, 247, 0.18);
-  --ac-border: rgba(168, 85, 247, 0.52);
+  --ac: #b832e8;
+  --ac-rgb: 184, 50, 232;
+  --ac-hover: #cb56f5;
+  --ac-glow: rgba(184, 50, 232, 0.45);
+  --ac-soft: rgba(184, 50, 232, 0.22);
+  --ac-border: rgba(184, 50, 232, 0.65);
+  --ac2: #2dd4bf;
+  --ac2-rgb: 45, 212, 191;
+  --action: #e84c22;
+  --action-hover: #ff5d33;
+  --action-glow: rgba(232, 76, 34, 0.48);
   --ac-fg: #ffffff;
 }
 
+/* Season 20 Breakout Crimson */
 [data-accent="crimson"] {
-  --ac: #e53e3e;
-  --ac-hover: #f65454;
-  --ac-glow: rgba(229, 62, 62, 0.40);
-  --ac-soft: rgba(229, 62, 62, 0.17);
-  --ac-border: rgba(229, 62, 62, 0.50);
+  --ac: #dc2626;
+  --ac-rgb: 220, 38, 38;
+  --ac-hover: #ef4444;
+  --ac-glow: rgba(220, 38, 38, 0.45);
+  --ac-soft: rgba(220, 38, 38, 0.22);
+  --ac-border: rgba(239, 68, 68, 0.68);
+  --ac2: #38bdf8;
+  --ac2-rgb: 56, 189, 248;
+  --action: #e84c22;
+  --action-hover: #ff5d33;
+  --action-glow: rgba(232, 76, 34, 0.48);
   --ac-fg: #ffffff;
 }
 
+/* Season 22 Shockwave Cyan */
+[data-accent="cyan"] {
+  --ac: #06b6d4;
+  --ac-rgb: 6, 182, 212;
+  --ac-hover: #22d3ee;
+  --ac-glow: rgba(34, 211, 238, 0.40);
+  --ac-soft: rgba(34, 211, 238, 0.20);
+  --ac-border: rgba(34, 211, 238, 0.65);
+  --ac2: #c084fc;
+  --ac2-rgb: 192, 132, 252;
+  --action: #e84c22;
+  --action-hover: #ff5d33;
+  --action-glow: rgba(232, 76, 34, 0.48);
+  --ac-fg: #ffffff;
+}
+
+/* Ember Gold */
+[data-accent="amber"] {
+  --ac: #f59e0b;
+  --ac-rgb: 245, 158, 11;
+  --ac-hover: #fbbf24;
+  --ac-glow: rgba(245, 158, 11, 0.40);
+  --ac-soft: rgba(245, 158, 11, 0.20);
+  --ac-border: rgba(251, 191, 36, 0.65);
+  --ac2: #fde047;
+  --ac2-rgb: 253, 224, 71;
+  --action: #e84c22;
+  --action-hover: #ff5d33;
+  --action-glow: rgba(232, 76, 34, 0.48);
+  --ac-fg: #0b0c10;
+}
+
+/* Tactical Monochrome */
 [data-accent="mono"] {
-  --ac: #f3f5fa;
+  --ac: #e2e8f0;
+  --ac-rgb: 226, 232, 240;
   --ac-hover: #ffffff;
   --ac-glow: rgba(255, 255, 255, 0.24);
   --ac-soft: rgba(255, 255, 255, 0.14);
-  --ac-border: rgba(255, 255, 255, 0.38);
-  --ac-fg: #090a0e;
-}
-
-[data-accent="amber"] {
-  --ac: #f09a2b;
-  --ac-hover: #faae47;
-  --ac-glow: rgba(240, 154, 43, 0.38);
-  --ac-soft: rgba(240, 154, 43, 0.16);
-  --ac-border: rgba(240, 154, 43, 0.48);
-  --ac-fg: #0a0b0f;
-}
-
-[data-accent="cyan"] {
-  --ac: #2cd4bf;
-  --ac-hover: #42e4d0;
-  --ac-glow: rgba(44, 212, 191, 0.34);
-  --ac-soft: rgba(44, 212, 191, 0.15);
-  --ac-border: rgba(44, 212, 191, 0.46);
-  --ac-fg: #061312;
+  --ac-border: rgba(255, 255, 255, 0.50);
+  --ac2: #f8fafc;
+  --ac2-rgb: 248, 250, 252;
+  --action: #e84c22;
+  --action-hover: #ff5d33;
+  --action-glow: rgba(232, 76, 34, 0.48);
+  --ac-fg: #0b0c10;
 }
 
 html,
@@ -54,152 +91,327 @@ body,
   height: 100%;
   margin: 0;
   padding: 0;
-  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  user-select: none;
 }
 
-.glass-pill {
-  background: rgba(11, 12, 18, 0.66);
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+.font-apex {
+  font-family: "Bahnschrift", "DIN Condensed", "Segoe UI", sans-serif;
+  font-stretch: condensed;
 }
 
-.glass-dock {
-  background: rgba(10, 11, 17, 0.78);
-  backdrop-filter: blur(28px) saturate(150%);
-  -webkit-backdrop-filter: blur(28px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.11);
+/* ==========================================================================
+   Season 21 Top Bar & Navigation Tabs
+   ========================================================================== */
+.s21-topbar {
+  background: linear-gradient(
+    180deg,
+    rgba(9, 10, 16, 0.94) 0%,
+    rgba(13, 15, 24, 0.80) 100%
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
 }
 
-.glass-pop {
-  background: rgba(13, 14, 22, 0.96);
-  backdrop-filter: blur(26px);
-  -webkit-backdrop-filter: blur(26px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+.s21-topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--ac2) 0%,
+    var(--ac) 38%,
+    rgba(255, 255, 255, 0.08) 70%,
+    var(--ac) 100%
+  );
+  opacity: 0.85;
+  pointer-events: none;
 }
 
-.page-surface {
-  background: rgba(9, 10, 16, 0.86);
-  backdrop-filter: blur(28px) saturate(135%);
-  -webkit-backdrop-filter: blur(28px) saturate(135%);
+.s21-nav-tab {
+  position: relative;
+  height: 100%;
+  padding: 0 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Bahnschrift", "DIN Condensed", "Segoe UI", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(235, 240, 248, 0.70);
+  transition: color 120ms ease, background 140ms ease;
+  cursor: pointer;
+}
+.s21-nav-tab:hover {
+  color: #ffffff;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.02) 0%,
+    rgba(255, 255, 255, 0.09) 100%
+  );
+}
+.s21-nav-tab.active {
+  color: #ffffff;
+  background: linear-gradient(
+    180deg,
+    rgba(var(--ac-rgb), 0.08) 0%,
+    rgba(var(--ac-rgb), 0.42) 100%
+  );
+}
+.s21-nav-tab.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  background: var(--ac2);
+  box-shadow: 0 0 12px rgba(var(--ac2-rgb), 0.75);
+}
+
+/* ==========================================================================
+   Season 21 Surfaces, Cards & Tactical Frames
+   ========================================================================== */
+.s21-surface {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(var(--ac-rgb), 0.07) 0%,
+      rgba(11, 13, 21, 0.90) 38%,
+      rgba(13, 15, 24, 0.94) 100%
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.012) 0px,
+      rgba(255, 255, 255, 0.012) 1px,
+      transparent 1px,
+      transparent 28px
+    );
+  backdrop-filter: blur(18px) saturate(125%);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+}
+
+.s21-hud-box {
+  background: rgba(14, 16, 24, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 2px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+}
+
+.s21-pop {
+  background: rgba(13, 15, 23, 0.97);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-top: 2px solid var(--ac2);
+  border-radius: 2px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.82);
 }
 
 .panel-card {
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.085);
+  background: rgba(18, 21, 32, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 2px;
 }
 
+/* Signature Season 21 READY / PLAY button with orange-red bottom bar */
+.s21-ready-btn {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    135deg,
+    rgba(50, 56, 74, 0.94) 0%,
+    rgba(28, 32, 44, 0.97) 52%,
+    rgba(42, 47, 62, 0.95) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: 2px;
+  color: #ffffff;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.68);
+  transition: filter 120ms ease, border-color 120ms ease, transform 80ms ease;
+}
+.s21-ready-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.08) 48%,
+    transparent 62%
+  );
+  pointer-events: none;
+}
+.s21-ready-btn::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5px;
+  background: var(--action);
+  box-shadow: 0 0 18px var(--action-glow);
+  transition: height 120ms ease, background 120ms ease;
+}
+.s21-ready-btn:hover {
+  border-color: rgba(255, 255, 255, 0.68);
+  filter: brightness(1.12);
+}
+.s21-ready-btn:hover::after {
+  background: var(--action-hover);
+  height: 6px;
+}
+.s21-ready-btn:active {
+  transform: translateY(1px);
+}
+.s21-ready-btn.running::after {
+  background: var(--ac2);
+  box-shadow: 0 0 18px rgba(var(--ac2-rgb), 0.7);
+}
+.s21-ready-btn.update::after {
+  background: linear-gradient(90deg, var(--ac) 0%, var(--ac2) 100%);
+  box-shadow: 0 0 18px var(--ac-glow);
+}
+
+/* Primary sharp accent button (subpages) */
 .play-btn {
-  background: var(--ac);
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    rgba(var(--ac-rgb), 0.88) 0%,
+    rgba(var(--ac-rgb), 0.70) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-bottom: 3px solid var(--ac2);
+  border-radius: 2px;
   color: var(--ac-fg);
-  box-shadow: 0 8px 26px var(--ac-glow), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  transition: background 130ms ease, transform 90ms ease, box-shadow 150ms ease;
+  font-family: "Bahnschrift", "DIN Condensed", "Segoe UI", sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 20px var(--ac-glow);
+  transition: filter 120ms ease, transform 80ms ease;
 }
 .play-btn:hover {
-  background: var(--ac-hover);
-  box-shadow: 0 10px 34px var(--ac-glow), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  filter: brightness(1.14);
 }
 .play-btn:active {
   transform: translateY(1px);
 }
 
-.nav-pill-btn {
-  color: rgba(242, 244, 248, 0.66);
-  transition: color 120ms ease, background 120ms ease;
+/* Tactical square utility button (matching bottom-right 4 icons in S21 lobby) */
+.s21-util-btn {
+  background: rgba(15, 17, 26, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 2px;
+  color: rgba(242, 245, 250, 0.88);
+  transition: background 110ms ease, border-color 110ms ease, color 110ms ease;
 }
-.nav-pill-btn:hover {
+.s21-util-btn:hover {
+  background: rgba(var(--ac-rgb), 0.28);
+  border-color: var(--ac2);
   color: #ffffff;
-  background: rgba(255, 255, 255, 0.07);
-}
-.nav-pill-btn.active {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.15);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .sub-btn {
   background: rgba(255, 255, 255, 0.055);
-  border: 1px solid rgba(255, 255, 255, 0.095);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 2px;
   color: rgba(242, 244, 248, 0.88);
   transition: background 110ms ease, border-color 110ms ease, color 110ms ease;
 }
 .sub-btn:hover {
-  background: rgba(255, 255, 255, 0.11);
-  border-color: rgba(255, 255, 255, 0.19);
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.30);
   color: #ffffff;
 }
 
 .seg-on {
-  background: var(--ac-soft) !important;
+  background: linear-gradient(
+    180deg,
+    rgba(var(--ac-rgb), 0.16) 0%,
+    rgba(var(--ac-rgb), 0.34) 100%
+  ) !important;
   border-color: var(--ac-border) !important;
+  border-bottom: 2px solid var(--ac2) !important;
   color: #ffffff !important;
   font-weight: 600;
 }
 
 .field-inp {
-  background: rgba(0, 0, 0, 0.34);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(8, 10, 16, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 2px;
   color: #f2f4f8;
   transition: border-color 120ms ease, background 120ms ease;
 }
 .field-inp:focus {
   outline: none;
-  border-color: var(--ac-border);
-  background: rgba(0, 0, 0, 0.48);
+  border-color: var(--ac2);
+  background: rgba(8, 10, 16, 0.90);
 }
 .field-inp option {
-  background: #10121a;
+  background: #10121c;
   color: #f2f4f8;
 }
 
-.sw {
-  width: 36px;
-  height: 20px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.10);
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  position: relative;
+/* ==========================================================================
+   Season 21 Tactical Square Checkbox (matches "[✓] FILL SQUAD")
+   Always inline-flex + fixed 18x18 so it NEVER collapses inside flex buttons!
+   ========================================================================== */
+.s21-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
   flex-shrink: 0;
-  transition: background 150ms ease, border-color 150ms ease;
+  border-radius: 2px;
+  background: rgba(8, 10, 16, 0.75);
+  border: 1.5px solid rgba(255, 255, 255, 0.38);
+  transition: background 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+  position: relative;
 }
-.sw::after {
+.s21-check.on {
+  background: var(--ac2);
+  border-color: var(--ac2);
+  box-shadow: 0 0 10px rgba(var(--ac2-rgb), 0.5);
+}
+.s21-check.on::after {
   content: "";
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #9aa3b5;
-  transition: transform 150ms ease, background 150ms ease;
-}
-.sw.on {
-  background: var(--ac-soft);
-  border-color: var(--ac-border);
-}
-.sw.on::after {
-  transform: translateX(16px);
-  background: var(--ac);
+  width: 5px;
+  height: 9px;
+  border: solid #090b10;
+  border-width: 0 2.2px 2.2px 0;
+  transform: rotate(45deg) translate(-0.5px, -1px);
+  display: block;
 }
 
+/* Sharp Season 21 Range Slider */
 input[type="range"].gd-range {
   -webkit-appearance: none;
   appearance: none;
   height: 4px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.18);
 }
 input[type="range"].gd-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--ac);
-  border: 2px solid #0b0d13;
+  width: 12px;
+  height: 16px;
+  border-radius: 1px;
+  background: var(--ac2);
+  border: 1px solid #090b10;
+  box-shadow: 0 0 8px rgba(var(--ac2-rgb), 0.6);
   cursor: pointer;
 }
 
@@ -208,9 +420,12 @@ input[type="range"].gd-range::-webkit-slider-thumb {
   height: 6px;
 }
 .thin-scroll::-webkit-scrollbar-track {
-  background: transparent;
+  background: rgba(0, 0, 0, 0.25);
 }
 .thin-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
-  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 1px;
+}
+.thin-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--ac2);
 }
