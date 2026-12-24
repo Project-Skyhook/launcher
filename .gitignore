@@ -1,7 +1,11 @@
 node_modules/
 dist/
+bin/
 src-tauri/target/
+crates/*/target/
+target/
 src-tauri/gen/
+.env
 *.log
 .DS_Store
 Thumbs.db

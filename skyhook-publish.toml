@@ -1,0 +1,79 @@
+# Project Skyhook — SteamPipe-style FastCDC Depot Publisher Config
+# Put R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY in a local `.env` file (never commit `.env`!).
+
+endpoint = "https://926cb72653f5066d95312c03fcb42f46.r2.cloudflarestorage.com"
+bucket = "skyhook"
+public_url = "https://skyhook.zeex64.com"
+game_dir = "F:\\ApexSeason3\\game"
+
+# 1. Base Season 3 static assets (~29.5 GB — upload once, almost never changes)
+[[depots]]
+name = "base"
+include = [
+  "audio/**",
+  "paks/**",
+  "stbsp/**",
+  "vpk/**",
+  "media/**",
+  "materials/**",
+  "license/**",
+  "cfg/**",
+  "r5apex.exe",
+  "r5apex_ds.exe",
+  "r5apexdata.bin",
+  "bink2w64.dll",
+  "binkawin64.dll",
+  "mileswin64.dll",
+  "build.txt",
+  "gameinfo.txt",
+  "steam_appid.txt",
+]
+exclude = [
+  "**/*.dmp",
+  "**/*.log",
+  "**/*.tmp",
+  "**/thumbs.db",
+]
+
+# 2. Skyhook native SDK & DLLs (~20 MB — updates when SDK changes)
+[[depots]]
+name = "sdk"
+include = [
+  "gamesdk.dll",
+  "dedicated.dll",
+  "loader.dll",
+  "steam_api64.dll",
+  "bin/**",
+]
+exclude = [
+  "**/*.pdb",
+  "**/*.dmp",
+]
+
+# 3. Skyhook scripts, playlists, resources, and system configs (~55 MB — updates frequently)
+[[depots]]
+name = "scripts"
+include = [
+  "platform/scripts/**",
+  "platform/resource/**",
+  "platform/cfg/system/**",
+  "platform/liveapi/**",
+  "platform/playlists_r5_patch.txt",
+]
+exclude = [
+  "platform/.git/**",
+  "platform/logs/**",
+  "platform/screenshots/**",
+  "platform/cfg/launcher.json",
+  "platform/.gitignore",
+  "**/*.bak",
+  "**/*.tmp",
+]
+
+# 4. Launcher self-update binary (~10 MB)
+[[depots]]
+name = "launcher"
+include = [
+  "launcher.exe",
+]
+exclude = []

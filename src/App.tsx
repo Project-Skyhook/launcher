@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import skyhookBg from "./assets/skyhook-bg.jpg";
 import { TopBar } from "./components/TopBar";
 import { HomePage } from "./pages/HomePage";
@@ -14,7 +15,10 @@ import {
   LaunchMode,
   NavTab,
   ProcessStatus,
+  ProgressEvent,
   SteamUserInfo,
+  SyncResult,
+  UpdateCheckResult,
 } from "./types";
 
 export const App: React.FC = () => {
@@ -37,6 +41,10 @@ export const App: React.FC = () => {
     steamId: "",
   });
   const [launching, setLaunching] = useState(false);
+  const [updateInfo, setUpdateInfo] = useState<UpdateCheckResult | null>(null);
+  const [checkingUpdates, setCheckingUpdates] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [syncProgress, setSyncProgress] = useState<ProgressEvent | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
 
@@ -80,6 +88,114 @@ export const App: React.FC = () => {
       .then(setServerCliPreview)
       .catch(() => {});
   }, [settings, loaded]);
+
+  // Subscribe to real-time depot sync progress events
+  useEffect(() => {
+    let unlisten: (() => void) | undefined;
+    listen<ProgressEvent>("depot-progress", (evt) => {
+      setSyncProgress(evt.payload);
+    }).then((fn) => {
+      unlisten = fn;
+    });
+    return () => {
+      if (unlisten) unlisten();
+    };
+  }, []);
+
+  const refreshUpdates = useCallback(
+    async (silent = true) => {
+      if (!settings.cdnUrl.trim()) return;
+      setCheckingUpdates(true);
+      try {
+        const res = await invoke<UpdateCheckResult>("check_updates", {
+          gameDir: settings.gameDir,
+          cdnUrl: settings.cdnUrl,
+          channel: settings.updateChannel,
+        });
+        setUpdateInfo(res);
+        if (!silent) {
+          if (!res.reachable) {
+            showToast("No published channel found yet on CDN");
+          } else if (res.updateAvailable) {
+            showToast(`Update available (${res.remoteBuild})`);
+          } else {
+            showToast(`Up to date (${res.remoteBuild})`);
+          }
+        }
+      } catch (err) {
+        if (!silent) showToast(String(err));
+      } finally {
+        setCheckingUpdates(false);
+      }
+    },
+    [settings.gameDir, settings.cdnUrl, settings.updateChannel, showToast]
+  );
+
+  // Auto-check updates when settings load or channel/dir changes
+  useEffect(() => {
+    if (!loaded) return;
+    refreshUpdates(true);
+  }, [loaded, settings.gameDir, settings.cdnUrl, settings.updateChannel, refreshUpdates]);
+
+  const handleSyncGame = useCallback(
+    async (forceVerify: boolean) => {
+      if (syncing) return;
+      setSyncing(true);
+      setSyncProgress({
+        stage: forceVerify ? "verifying" : "checking",
+        message: forceVerify ? "Starting file verification..." : "Checking build manifest...",
+        bytesDone: 0,
+        bytesTotal: 0,
+        bytesPerSec: 0,
+        filesDone: 0,
+        filesTotal: 0,
+        percent: 0,
+      });
+      try {
+        const res = await invoke<SyncResult>("sync_game", {
+          gameDir: settings.gameDir,
+          cdnUrl: settings.cdnUrl,
+          channel: settings.updateChannel,
+          forceVerify,
+        });
+        if (res.cancelled) {
+          showToast("Download cancelled (progress saved for resume)");
+        } else if (res.filesUpdated === 0 && res.filesRemoved === 0) {
+          showToast("All files verified — up to date");
+        } else {
+          showToast(
+            `Updated ${res.filesUpdated} files (${res.chunksReusedLocally} chunks reused locally)`
+          );
+        }
+        invoke<GameValidation>("validate_game_dir", { gameDir: settings.gameDir })
+          .then(setValidation)
+          .catch(() => {});
+        await refreshUpdates(true);
+      } catch (err) {
+        showToast(String(err));
+      } finally {
+        setSyncing(false);
+        setSyncProgress(null);
+      }
+    },
+    [syncing, settings.gameDir, settings.cdnUrl, settings.updateChannel, showToast, refreshUpdates]
+  );
+
+  const handleCancelSync = useCallback(() => {
+    invoke("cancel_sync").catch(() => {});
+  }, []);
+
+  const handleSelfUpdateLauncher = useCallback(async () => {
+    try {
+      showToast("Downloading launcher update...");
+      await invoke("self_update_launcher", {
+        cdnUrl: settings.cdnUrl,
+        channel: settings.updateChannel,
+      });
+    } catch (err) {
+      showToast(String(err));
+    }
+  }, [settings.cdnUrl, settings.updateChannel, showToast]);
 
   // Poll live game/server PIDs
   useEffect(() => {
@@ -230,9 +346,15 @@ export const App: React.FC = () => {
           status={status}
           launching={launching}
           gameDirValid={validation?.valid ?? true}
+          updateInfo={updateInfo}
+          syncing={syncing}
+          syncProgress={syncProgress}
           onChangeMode={(mode: LaunchMode) => updateSettings({ launchMode: mode })}
           onLaunch={handleLaunch}
           onStop={handleStopGame}
+          onSync={() => handleSyncGame(false)}
+          onCancelSync={handleCancelSync}
+          onSelfUpdate={handleSelfUpdateLauncher}
           onNavigate={handleNavigate}
         />
       )}
@@ -243,8 +365,16 @@ export const App: React.FC = () => {
           activePane={settingsPane}
           validation={validation}
           cliPreview={cliPreview}
+          updateInfo={updateInfo}
+          checkingUpdates={checkingUpdates}
+          syncing={syncing}
+          syncProgress={syncProgress}
           onChangePane={setSettingsPane}
           onUpdate={updateSettings}
+          onCheckUpdates={() => refreshUpdates(false)}
+          onSyncGame={handleSyncGame}
+          onCancelSync={handleCancelSync}
+          onSelfUpdate={handleSelfUpdateLauncher}
           onReset={() => {
             setSettings({ ...DEFAULT_SETTINGS, gameDir: settings.gameDir });
             showToast("Settings reset to defaults");

@@ -1,4 +1,9 @@
 use serde::{Deserialize, Serialize};
+use skyhook_depot::patcher::download_launcher_update;
+use skyhook_depot::{
+    check_for_updates, install_or_update, SyncOptions, SyncResult, UpdateCheckResult,
+    DEFAULT_CDN_URL,
+};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command};
@@ -6,7 +11,7 @@ use std::sync::{
     atomic::{AtomicBool, Ordering},
     Arc, Mutex,
 };
-use tauri::State;
+use tauri::{Emitter, State};
 
 #[cfg(target_os = "windows")]
 use std::os::windows::process::CommandExt;
@@ -46,10 +51,22 @@ impl Default for DedicatedSettings {
     }
 }
 
+fn default_update_channel() -> String {
+    "live".to_string()
+}
+
+fn default_cdn_url() -> String {
+    DEFAULT_CDN_URL.to_string()
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct LauncherSettings {
     pub game_dir: String,
+    #[serde(default = "default_update_channel")]
+    pub update_channel: String, // "live" | "beta"
+    #[serde(default = "default_cdn_url")]
+    pub cdn_url: String,
     pub launch_mode: String, // "gamesdk" | "client" | "range" | "dedicated"
     pub accent: String,      // "violet" | "crimson" | "mono" | "amber" | "cyan"
     pub window_mode: String, // "fullscreen" | "borderless" | "windowed"
@@ -76,6 +93,8 @@ impl Default for LauncherSettings {
     fn default() -> Self {
         Self {
             game_dir: detect_default_game_dir(),
+            update_channel: default_update_channel(),
+            cdn_url: default_cdn_url(),
             launch_mode: "gamesdk".to_string(),
             accent: "violet".to_string(),
             window_mode: "borderless".to_string(),
@@ -144,6 +163,20 @@ pub struct SessionLogSummary {
     pub found: bool,
     pub folder: String,
     pub summary: String,
+}
+
+struct SyncController {
+    cancel_flag: Arc<AtomicBool>,
+    busy: AtomicBool,
+}
+
+impl Default for SyncController {
+    fn default() -> Self {
+        Self {
+            cancel_flag: Arc::new(AtomicBool::new(false)),
+            busy: AtomicBool::new(false),
+        }
+    }
 }
 
 struct ManagedProcesses {
@@ -855,11 +888,114 @@ fn run_sqc_check(game_dir: String) -> Result<SqcResult, String> {
     })
 }
 
+#[tauri::command]
+async fn check_updates(
+    game_dir: String,
+    cdn_url: String,
+    channel: String,
+) -> UpdateCheckResult {
+    let cur_exe = std::env::current_exe().ok();
+    check_for_updates(
+        Path::new(&game_dir),
+        &cdn_url,
+        &channel,
+        cur_exe.as_deref(),
+    )
+    .await
+}
+
+#[tauri::command]
+async fn sync_game(
+    app: tauri::AppHandle,
+    game_dir: String,
+    cdn_url: String,
+    channel: String,
+    force_verify: bool,
+    ctrl: State<'_, SyncController>,
+) -> Result<SyncResult, String> {
+    if ctrl
+        .busy
+        .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
+        .is_err()
+    {
+        return Err("An install or verification is already in progress.".into());
+    }
+    ctrl.cancel_flag.store(false, Ordering::SeqCst);
+
+    let opts = SyncOptions {
+        cdn_url,
+        channel,
+        depots: Vec::new(),
+        force_verify,
+    };
+    let cancel = ctrl.cancel_flag.clone();
+    let app_handle = app.clone();
+    let res = install_or_update(Path::new(&game_dir), &opts, cancel, move |evt| {
+        let _ = app_handle.emit("depot-progress", &evt);
+    })
+    .await;
+
+    ctrl.busy.store(false, Ordering::SeqCst);
+    res.map_err(|e| format!("{:#}", e))
+}
+
+#[tauri::command]
+fn cancel_sync(ctrl: State<'_, SyncController>) {
+    ctrl.cancel_flag.store(true, Ordering::SeqCst);
+}
+
+#[tauri::command]
+async fn self_update_launcher(
+    app: tauri::AppHandle,
+    cdn_url: String,
+    channel: String,
+) -> Result<(), String> {
+    let cur_exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let dir = cur_exe
+        .parent()
+        .ok_or_else(|| "Cannot resolve launcher directory".to_string())?;
+    let new_exe = dir.join("launcher.exe.new");
+    let old_exe = dir.join("launcher.exe.old");
+
+    let downloaded = download_launcher_update(&cdn_url, &channel, &new_exe)
+        .await
+        .map_err(|e| format!("{:#}", e))?;
+    if downloaded.is_none() {
+        return Err("No launcher depot found on this channel.".into());
+    }
+
+    let _ = fs::remove_file(&old_exe);
+    fs::rename(&cur_exe, &old_exe)
+        .map_err(|e| format!("Failed to stage old launcher: {}", e))?;
+    if let Err(e) = fs::rename(&new_exe, &cur_exe) {
+        let _ = fs::rename(&old_exe, &cur_exe);
+        return Err(format!("Failed to activate new launcher: {}", e));
+    }
+
+    let _ = Command::new(&cur_exe).current_dir(dir).spawn();
+    app.exit(0);
+    Ok(())
+}
+
+fn cleanup_old_launcher_binary() {
+    if let Ok(cur_exe) = std::env::current_exe() {
+        if let Some(dir) = cur_exe.parent() {
+            let old = dir.join("launcher.exe.old");
+            if old.exists() {
+                let _ = fs::remove_file(old);
+            }
+        }
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    cleanup_old_launcher_binary();
+
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(ManagedProcesses::default())
+        .manage(SyncController::default())
         .invoke_handler(tauri::generate_handler![
             load_settings,
             save_settings,
@@ -874,6 +1010,10 @@ pub fn run() {
             get_steam_info,
             get_latest_session_log,
             run_sqc_check,
+            check_updates,
+            sync_game,
+            cancel_sync,
+            self_update_launcher,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Skyhook Launcher");

@@ -8,21 +8,42 @@ import {
   Palette,
   Copy,
   RotateCcw,
+  RefreshCw,
+  ShieldCheck,
+  Download,
 } from "lucide-react";
 import {
   AccentId,
   GameValidation,
   LauncherSettings,
+  ProgressEvent,
+  UpdateChannel,
+  UpdateCheckResult,
   WindowMode,
 } from "../types";
+
+function fmtSize(bytes: number): string {
+  if (bytes >= 1024 ** 3) return `${(bytes / 1024 ** 3).toFixed(2)} GB`;
+  if (bytes >= 1024 ** 2) return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
+  if (bytes >= 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${bytes} B`;
+}
 
 interface SettingsPageProps {
   settings: LauncherSettings;
   activePane: string;
   validation: GameValidation | null;
   cliPreview: string;
+  updateInfo: UpdateCheckResult | null;
+  checkingUpdates: boolean;
+  syncing: boolean;
+  syncProgress: ProgressEvent | null;
   onChangePane: (pane: string) => void;
   onUpdate: (patch: Partial<LauncherSettings>) => void;
+  onCheckUpdates: () => void;
+  onSyncGame: (forceVerify: boolean) => void;
+  onCancelSync: () => void;
+  onSelfUpdate: () => void;
   onReset: () => void;
   onOpenFolder: (subpath: string) => void;
   onBackHome: () => void;
@@ -51,8 +72,16 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   activePane,
   validation,
   cliPreview,
+  updateInfo,
+  checkingUpdates,
+  syncing,
+  syncProgress,
   onChangePane,
   onUpdate,
+  onCheckUpdates,
+  onSyncGame,
+  onCancelSync,
+  onSelfUpdate,
   onReset,
   onOpenFolder,
   onBackHome,
@@ -410,10 +439,10 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               <div className="space-y-6">
                 <div>
                   <h2 className="text-lg font-bold text-white">
-                    Game Installation
+                    Game Installation &amp; Updates
                   </h2>
                   <p className="text-xs text-white/50 mt-0.5">
-                    Point Skyhook at your Season 3 directory. Download &amp; updater features will live here later.
+                    Manage your Season 3 directory, Cloudflare R2 depot channel, delta updates, and BLAKE3 verification.
                   </p>
                 </div>
 
@@ -433,6 +462,163 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                       Browse
                     </button>
                   </div>
+                </div>
+
+                {/* Updates & Depots Panel */}
+                <div className="panel-card rounded-2xl p-4 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="font-semibold text-white">
+                        Depot Distribution (FastCDC + BLAKE3)
+                      </div>
+                      <div className="text-[11px] text-white/45 mt-0.5">
+                        {updateInfo?.reachable
+                          ? `Channel "${updateInfo.channel}" · Remote build ${updateInfo.remoteBuild}${
+                              updateInfo.localBuild
+                                ? ` · Installed ${updateInfo.localBuild}`
+                                : ""
+                            }`
+                          : "Ready — publish a build with skyhook-publish to enable auto-updates."}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      {(["live", "beta"] as UpdateChannel[]).map((ch) => (
+                        <button
+                          key={ch}
+                          onClick={() => onUpdate({ updateChannel: ch })}
+                          className={`sub-btn px-3 py-1.5 rounded-lg cursor-pointer capitalize text-[11px] ${
+                            settings.updateChannel === ch ? "seg-on" : ""
+                          }`}
+                        >
+                          {ch}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="text-[11px] text-white/50">CDN Endpoint</div>
+                    <input
+                      type="text"
+                      value={settings.cdnUrl}
+                      onChange={(e) => onUpdate({ cdnUrl: e.target.value })}
+                      placeholder="https://skyhook.zeex64.com"
+                      className="field-inp w-full rounded-xl px-3 py-2 font-mono text-[11px]"
+                    />
+                  </div>
+
+                  {syncing && syncProgress && (
+                    <div className="space-y-1.5 pt-1">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="text-white/90 truncate pr-2">
+                          {syncProgress.message}
+                        </span>
+                        <span className="font-mono text-white/75 shrink-0">
+                          {syncProgress.bytesPerSec > 0
+                            ? `${fmtSize(syncProgress.bytesPerSec)}/s · `
+                            : ""}
+                          {Math.round(syncProgress.percent)}%
+                        </span>
+                      </div>
+                      <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all duration-200"
+                          style={{
+                            width: `${Math.max(
+                              2,
+                              Math.min(100, syncProgress.percent)
+                            )}%`,
+                            background: "var(--ac)",
+                          }}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      onClick={onCheckUpdates}
+                      disabled={checkingUpdates || syncing}
+                      className="sub-btn px-3.5 py-2 rounded-xl cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+                    >
+                      <RefreshCw
+                        className={`w-3.5 h-3.5 ${
+                          checkingUpdates ? "animate-spin" : ""
+                        }`}
+                      />
+                      {checkingUpdates ? "Checking..." : "Check for Updates"}
+                    </button>
+
+                    {!syncing ? (
+                      <>
+                        {updateInfo?.reachable && updateInfo.updateAvailable && (
+                          <button
+                            onClick={() => onSyncGame(false)}
+                            className="play-btn px-3.5 py-2 rounded-xl cursor-pointer font-semibold flex items-center gap-1.5"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                            {updateInfo.isInstalled ? "Install Update" : "Install Game"}
+                          </button>
+                        )}
+                        <button
+                          onClick={() => onSyncGame(true)}
+                          disabled={!updateInfo?.reachable}
+                          className="sub-btn px-3.5 py-2 rounded-xl cursor-pointer flex items-center gap-1.5 disabled:opacity-40"
+                          title="Scan every file's BLAKE3 hash and re-download only missing or corrupted chunks"
+                        >
+                          <ShieldCheck className="w-3.5 h-3.5" />
+                          Verify &amp; Repair Files
+                        </button>
+                        {updateInfo?.reachable &&
+                          updateInfo.launcherUpdateAvailable && (
+                            <button
+                              onClick={onSelfUpdate}
+                              className="sub-btn px-3.5 py-2 rounded-xl cursor-pointer text-white"
+                            >
+                              Update Launcher
+                            </button>
+                          )}
+                      </>
+                    ) : (
+                      <button
+                        onClick={onCancelSync}
+                        className="sub-btn px-3.5 py-2 rounded-xl cursor-pointer text-[#fda29b]"
+                      >
+                        Cancel Sync
+                      </button>
+                    )}
+                  </div>
+
+                  {updateInfo?.reachable && updateInfo.depots.length > 0 && (
+                    <div className="space-y-1.5 pt-1">
+                      <div className="text-[11px] text-white/45">Channel Depots</div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                        {updateInfo.depots.map((d) => (
+                          <div
+                            key={d.depot}
+                            className="rounded-xl px-3 py-2 bg-black/35 border border-white/10 flex items-center justify-between gap-2"
+                          >
+                            <div className="min-w-0">
+                              <div className="font-mono font-semibold text-white">
+                                {d.depot}
+                              </div>
+                              <div className="text-[10px] text-white/45 truncate">
+                                {d.fileCount} files · {fmtSize(d.compressedSize)}
+                              </div>
+                            </div>
+                            <span
+                              className="text-[10px] font-medium shrink-0"
+                              style={{
+                                color: d.needsUpdate ? "#fcd37a" : "#6ce9a6",
+                              }}
+                            >
+                              {d.needsUpdate ? "Update ready" : "Current ✓"}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {validation && (

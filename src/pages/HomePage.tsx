@@ -1,15 +1,44 @@
 import React, { useState } from "react";
-import { ChevronUp, Play, Square, Settings, Layers } from "lucide-react";
-import { LauncherSettings, LaunchMode, NavTab, ProcessStatus } from "../types";
+import {
+  ChevronUp,
+  Play,
+  Square,
+  Settings,
+  Layers,
+  Download,
+  X,
+  RefreshCw,
+} from "lucide-react";
+import {
+  LauncherSettings,
+  LaunchMode,
+  NavTab,
+  ProcessStatus,
+  ProgressEvent,
+  UpdateCheckResult,
+} from "../types";
+
+function fmtSize(bytes: number): string {
+  if (bytes >= 1024 ** 3) return `${(bytes / 1024 ** 3).toFixed(2)} GB`;
+  if (bytes >= 1024 ** 2) return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
+  if (bytes >= 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${bytes} B`;
+}
 
 interface HomePageProps {
   settings: LauncherSettings;
   status: ProcessStatus;
   launching: boolean;
   gameDirValid: boolean;
+  updateInfo: UpdateCheckResult | null;
+  syncing: boolean;
+  syncProgress: ProgressEvent | null;
   onChangeMode: (mode: LaunchMode) => void;
   onLaunch: () => void;
   onStop: () => void;
+  onSync: () => void;
+  onCancelSync: () => void;
+  onSelfUpdate: () => void;
   onNavigate: (tab: NavTab, settingsPane?: string) => void;
 }
 
@@ -50,9 +79,15 @@ export const HomePage: React.FC<HomePageProps> = ({
   status,
   launching,
   gameDirValid,
+  updateInfo,
+  syncing,
+  syncProgress,
   onChangeMode,
   onLaunch,
   onStop,
+  onSync,
+  onCancelSync,
+  onSelfUpdate,
   onNavigate,
 }) => {
   const [modeMenuOpen, setModeMenuOpen] = useState(false);
@@ -93,15 +128,33 @@ export const HomePage: React.FC<HomePageProps> = ({
       ? settings.bootMap
       : "Main Lobby";
 
+  const canInstallFromCdn = !gameDirValid && Boolean(updateInfo?.reachable);
+  const hasGameUpdate =
+    gameDirValid && Boolean(updateInfo?.reachable && updateInfo?.updateAvailable);
+  const hasLauncherUpdate = Boolean(
+    updateInfo?.reachable && updateInfo?.launcherUpdateAvailable
+  );
+
   return (
     <section
       className="relative z-20 flex-1 min-h-0 flex flex-col justify-end"
       onClick={() => modeMenuOpen && setModeMenuOpen(false)}
     >
       {/* Tasteful Hero Branding Positioned Above the Dark Foreground (keeps center Rift art completely unobstructed!) */}
-      <div className="px-6 pb-5 text-center space-y-2 pointer-events-none">
+      <div className="px-6 pb-5 text-center space-y-2">
+        {hasLauncherUpdate && !syncing && (
+          <div className="flex justify-center pb-1">
+            <button
+              onClick={onSelfUpdate}
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-medium glass-pill text-white hover:bg-white/15 cursor-pointer transition"
+            >
+              <RefreshCw className="w-3 h-3" style={{ color: "var(--ac)" }} />
+              <span>Launcher update ready — click to update &amp; restart</span>
+            </button>
+          </div>
+        )}
         <div
-          className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold tracking-[0.24em] uppercase glass-pill"
+          className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold tracking-[0.24em] uppercase glass-pill pointer-events-none"
           style={{ color: "var(--ac)" }}
         >
           <span
@@ -109,22 +162,59 @@ export const HomePage: React.FC<HomePageProps> = ({
             style={{ background: "var(--ac)" }}
           />
           Season 03 · Steam SDR
+          {settings.updateChannel !== "live" && (
+            <span className="text-white/70">· {settings.updateChannel}</span>
+          )}
         </div>
         <h1
-          className="text-5xl sm:text-6xl font-black tracking-tight text-white leading-none"
+          className="text-5xl sm:text-6xl font-black tracking-tight text-white leading-none pointer-events-none"
           style={{ textShadow: "0 10px 36px rgba(0,0,0,0.85)" }}
         >
           SKYHOOK
         </h1>
-        {!gameDirValid && (
-          <div className="text-xs text-[#fcd37a] font-medium">
+        {!gameDirValid && !canInstallFromCdn && (
+          <div className="text-xs text-[#fcd37a] font-medium pointer-events-none">
             Game directory not configured — open Settings → Game Files to select your Season 3 folder.
           </div>
         )}
       </div>
 
       {/* Bottom Floating Glass Launch Dock */}
-      <div className="pb-6 px-5 flex justify-center shrink-0">
+      <div className="pb-6 px-5 flex flex-col items-center gap-2 shrink-0">
+        {/* Live Download / Patch / Verify Strip (only visible while syncing) */}
+        {syncing && syncProgress && (
+          <div className="glass-dock rounded-2xl px-4 py-2.5 w-full max-w-[690px] space-y-1.5">
+            <div className="flex items-center justify-between text-[11px]">
+              <span className="text-white/90 font-medium truncate pr-3">
+                {syncProgress.message}
+              </span>
+              <span className="font-mono text-white/70 shrink-0 flex items-center gap-2.5">
+                {syncProgress.bytesPerSec > 0 && (
+                  <span>{fmtSize(syncProgress.bytesPerSec)}/s</span>
+                )}
+                {syncProgress.bytesTotal > 0 && (
+                  <span>
+                    {fmtSize(syncProgress.bytesDone)} /{" "}
+                    {fmtSize(syncProgress.bytesTotal)}
+                  </span>
+                )}
+                <span className="text-white font-semibold">
+                  {Math.round(syncProgress.percent)}%
+                </span>
+              </span>
+            </div>
+            <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+              <div
+                className="h-full rounded-full transition-all duration-200"
+                style={{
+                  width: `${Math.max(2, Math.min(100, syncProgress.percent))}%`,
+                  background: "var(--ac)",
+                }}
+              />
+            </div>
+          </div>
+        )}
+
         <div
           className="glass-dock rounded-2xl p-2 pl-4 flex items-center justify-between gap-3 w-full max-w-[690px] relative"
           onClick={(e) => e.stopPropagation()}
@@ -194,7 +284,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             </button>
           </div>
 
-          {/* Right Cluster: Settings Gear + Play/Stop CTA */}
+          {/* Right Cluster: Settings Gear + Play/Update/Install/Stop CTA */}
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => onNavigate("settings", "display")}
@@ -204,7 +294,15 @@ export const HomePage: React.FC<HomePageProps> = ({
               <Settings className="w-4 h-4" />
             </button>
 
-            {isRunning ? (
+            {syncing ? (
+              <button
+                onClick={onCancelSync}
+                className="sub-btn h-10 px-5 rounded-xl text-xs font-bold tracking-[0.12em] uppercase flex items-center gap-2 cursor-pointer text-[#fda29b] border-[#fda29b]/35"
+              >
+                <X className="w-3.5 h-3.5" />
+                <span>CANCEL</span>
+              </button>
+            ) : isRunning ? (
               <button
                 onClick={onStop}
                 className="h-10 px-6 rounded-xl text-xs font-extrabold tracking-[0.14em] uppercase flex items-center gap-2 cursor-pointer border transition"
@@ -217,6 +315,42 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <Square className="w-3 h-3 fill-current" />
                 <span>RUNNING · STOP</span>
               </button>
+            ) : canInstallFromCdn ? (
+              <button
+                onClick={onSync}
+                className="play-btn h-10 px-6 rounded-xl text-xs font-extrabold tracking-[0.14em] uppercase flex items-center gap-2 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>
+                  INSTALL
+                  {updateInfo && updateInfo.estimatedDownloadBytes > 0
+                    ? ` · ${fmtSize(updateInfo.estimatedDownloadBytes)}`
+                    : ""}
+                </span>
+              </button>
+            ) : hasGameUpdate ? (
+              <>
+                <button
+                  onClick={onLaunch}
+                  disabled={launching}
+                  className="sub-btn w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer"
+                  title="Play current local build without updating"
+                >
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                </button>
+                <button
+                  onClick={onSync}
+                  className="play-btn h-10 px-6 rounded-xl text-xs font-extrabold tracking-[0.14em] uppercase flex items-center gap-2 cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>
+                    UPDATE
+                    {updateInfo && updateInfo.estimatedDownloadBytes > 0
+                      ? ` · ${fmtSize(updateInfo.estimatedDownloadBytes)}`
+                      : ""}
+                  </span>
+                </button>
+              </>
             ) : (
               <button
                 onClick={onLaunch}

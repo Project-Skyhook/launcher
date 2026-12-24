@@ -2,6 +2,7 @@ export type LaunchMode = "gamesdk" | "client" | "range" | "dedicated";
 export type WindowMode = "fullscreen" | "borderless" | "windowed";
 export type AccentId = "violet" | "crimson" | "mono" | "amber" | "cyan";
 export type NavTab = "home" | "settings" | "server" | "tools";
+export type UpdateChannel = "live" | "beta";
 
 export interface DedicatedSettings {
   serverName: string;
@@ -17,6 +18,8 @@ export interface DedicatedSettings {
 
 export interface LauncherSettings {
   gameDir: string;
+  updateChannel: UpdateChannel;
+  cdnUrl: string;
   launchMode: LaunchMode;
   accent: AccentId;
   windowMode: WindowMode;
@@ -75,8 +78,55 @@ export interface SessionLogSummary {
   summary: string;
 }
 
+export interface DepotUpdateDetail {
+  depot: string;
+  localBuild: string;
+  remoteBuild: string;
+  needsUpdate: boolean;
+  totalSize: number;
+  compressedSize: number;
+  fileCount: number;
+}
+
+export interface UpdateCheckResult {
+  reachable: boolean;
+  error: string | null;
+  channel: string;
+  localBuild: string;
+  remoteBuild: string;
+  releaseNotes: string;
+  isInstalled: boolean;
+  updateAvailable: boolean;
+  launcherUpdateAvailable: boolean;
+  estimatedDownloadBytes: number;
+  depots: DepotUpdateDetail[];
+}
+
+export interface ProgressEvent {
+  stage: string;
+  message: string;
+  bytesDone: number;
+  bytesTotal: number;
+  bytesPerSec: number;
+  filesDone: number;
+  filesTotal: number;
+  percent: number;
+}
+
+export interface SyncResult {
+  cancelled: boolean;
+  buildId: string;
+  filesUpdated: number;
+  filesRemoved: number;
+  chunksDownloaded: number;
+  chunksReusedLocally: number;
+  bytesDownloaded: number;
+}
+
 export const DEFAULT_SETTINGS: LauncherSettings = {
   gameDir: "F:\\ApexSeason3\\game",
+  updateChannel: "live",
+  cdnUrl: "https://skyhook.zeex64.com",
   launchMode: "gamesdk",
   accent: "violet",
   windowMode: "borderless",
