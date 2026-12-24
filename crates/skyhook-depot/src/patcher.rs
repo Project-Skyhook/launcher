@@ -300,6 +300,7 @@ pub async fn check_for_updates(
             !local_build.is_empty()
                 || (name == "hd-textures"
                     && game_dir.join("paks").join("Win64").join("pc_all.opt.starpak").exists())
+                || (name == "dedicated" && game_dir.join("r5apex_ds.exe").exists())
         } else {
             is_installed && !local_build.is_empty()
         };
@@ -966,6 +967,26 @@ pub fn uninstall_optional_depot(game_dir: &Path, depot_name: &str) -> Result<usi
                     }
                 }
             }
+        }
+    }
+
+    if depot_name == "dedicated" {
+        for f in ["r5apex_ds.exe", "dedicated.dll"] {
+            let p = game_dir.join(f);
+            if p.exists() && fs::remove_file(&p).is_ok() {
+                removed += 1;
+            }
+        }
+        let srv_paks = game_dir.join("paks").join("Win64_server");
+        if srv_paks.exists() {
+            if let Ok(entries) = fs::read_dir(&srv_paks) {
+                for entry in entries.flatten() {
+                    if fs::remove_file(entry.path()).is_ok() {
+                        removed += 1;
+                    }
+                }
+            }
+            let _ = fs::remove_dir(&srv_paks);
         }
     }
 

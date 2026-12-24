@@ -641,6 +641,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                                 const label =
                                   d.depot === "hd-textures"
                                     ? "HD Texture Pack"
+                                    : d.depot === "dedicated"
+                                    ? "Dedicated Server"
                                     : d.depot;
                                 return (
                                   <div
