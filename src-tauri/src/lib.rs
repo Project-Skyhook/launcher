@@ -161,16 +161,22 @@ impl Default for ManagedProcesses {
     }
 }
 
-fn detect_default_game_dir() -> String {
-    // 1. Check current executable's directory (if launcher is dropped into game folder)
-    if let Ok(exe) = std::env::current_exe() {
-        if let Some(dir) = exe.parent() {
-            if dir.join("r5apex.exe").exists() {
-                return dir.to_string_lossy().to_string();
-            }
-        }
+fn exe_game_dir() -> Option<PathBuf> {
+    let exe = std::env::current_exe().ok()?;
+    let dir = exe.parent()?;
+    if dir.join("r5apex.exe").exists() {
+        Some(dir.to_path_buf())
+    } else {
+        None
     }
-    // 2. Check common Skyhook dev layout
+}
+
+fn detect_default_game_dir() -> String {
+    // 1. Always prefer the directory launcher.exe lives in when colocated with r5apex.exe
+    if let Some(dir) = exe_game_dir() {
+        return dir.to_string_lossy().to_string();
+    }
+    // 2. Fallback for dev builds running from src-tauri/target
     for candidate in [
         r"F:\ApexSeason3\game",
         r"C:\Skyhook\game",
@@ -184,6 +190,10 @@ fn detect_default_game_dir() -> String {
 }
 
 fn settings_file_path() -> PathBuf {
+    // Keep launcher settings portable inside the game directory when colocated with r5apex.exe
+    if let Some(dir) = exe_game_dir() {
+        return dir.join("platform").join("cfg").join("launcher.json");
+    }
     let base = dirs::config_dir().unwrap_or_else(|| PathBuf::from("."));
     base.join("ProjectSkyhook").join("launcher.json")
 }
@@ -419,7 +429,12 @@ fn format_cli_preview(exe: &str, args: &[String]) -> String {
 fn load_settings() -> LauncherSettings {
     let path = settings_file_path();
     if let Ok(raw) = fs::read_to_string(&path) {
-        if let Ok(parsed) = serde_json::from_str::<LauncherSettings>(&raw) {
+        if let Ok(mut parsed) = serde_json::from_str::<LauncherSettings>(&raw) {
+            // If launcher.exe lives directly in the game folder, always bind to that folder
+            // so moving/copying the game folder stays 100% portable.
+            if let Some(local_dir) = exe_game_dir() {
+                parsed.game_dir = local_dir.to_string_lossy().to_string();
+            }
             return parsed;
         }
     }
