@@ -544,7 +544,7 @@ export const App: React.FC = () => {
 
       {/* Toast Notification */}
       {toast && (
-        <div className="s21-pop fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 text-xs font-apex tracking-[0.12em] uppercase text-white">
+        <div className="apex-menu-pop fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 text-xs text-white border-l-2 border-l-white">
           {toast}
         </div>
       )}

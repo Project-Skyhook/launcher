@@ -1,12 +1,7 @@
 import React, { useState } from "react";
 import {
-  ChevronUp,
   Play,
-  Square,
   Settings,
-  Download,
-  X,
-  RefreshCw,
   Server,
   Terminal,
   HardDrive,
@@ -49,35 +44,30 @@ const MODE_OPTIONS: {
   label: string;
   sublabel: string;
   desc: string;
-  tag: string;
 }[] = [
   {
     id: "gamesdk",
     label: "HOST & CLIENT",
     sublabel: "STEAM SDR · LISTEN HOST",
-    desc: "Full game + Steam SDR lobby hosting",
-    tag: "GAMESDK",
+    desc: "Play and host Steam SDR lobbies",
   },
   {
     id: "client",
     label: "CLIENT ONLY",
-    sublabel: "LIGHTWEIGHT RUNTIME",
-    desc: "Join Steam SDR lobbies & dedicated servers",
-    tag: "CLIENT",
+    sublabel: "LIGHTWEIGHT CLIENT",
+    desc: "Join lobbies and dedicated servers",
   },
   {
     id: "range",
     label: "FIRING RANGE",
     sublabel: "CANYONLANDS STAGING",
-    desc: "Skip lobby · instant practice load",
-    tag: "INSTANT",
+    desc: "Load directly into Firing Range",
   },
   {
     id: "dedicated",
     label: "DEDICATED SERVER",
-    sublabel: "HEADLESS R5APEX_DS",
-    desc: "Standalone server routed over Steam SDR",
-    tag: "DEDI",
+    sublabel: "R5APEX_DS",
+    desc: "Run headless server over Steam SDR",
   },
 ];
 
@@ -113,7 +103,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       : settings.resolution === "2560x1440"
       ? "1440P"
       : settings.resolution === "3440x1440"
-      ? "UWQHD"
+      ? "3440×1440"
       : settings.resolution === "1280x720"
       ? "720P"
       : "NATIVE";
@@ -134,104 +124,87 @@ export const HomePage: React.FC<HomePageProps> = ({
     updateInfo?.reachable && updateInfo?.launcherUpdateAvailable
   );
 
-  const branchLabel =
+  const branchTag =
     settings.updateChannel !== "live" || Boolean(settings.channelPassword)
-      ? `${settings.updateChannel.toUpperCase()}${
-          settings.channelPassword ? " · PRIVATE" : ""
-        }`
-      : "LIVE";
+      ? settings.updateChannel.toUpperCase()
+      : null;
 
   return (
     <section
       className="relative z-20 flex-1 min-h-0 flex flex-col justify-end p-6 sm:p-7"
       onClick={() => modeMenuOpen && setModeMenuOpen(false)}
     >
-      {/* Bottom Row: Season 21 Lobby Layout — Left Launch Stack + Right Status & Utility Tiles */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-end justify-between gap-4">
-        {/* BOTTOM-LEFT: Iconic Season 21 Tactical Stack (Quick Strip -> Mode Selector Card -> READY CTA) */}
+        {/* BOTTOM-LEFT: Authentic Apex Lobby Stack (Quick Bar -> Mode Card -> READY Button) */}
         <div
-          className="w-full sm:w-[318px] space-y-2 relative"
+          className="w-full sm:w-[292px] space-y-2 relative"
           onClick={(e) => e.stopPropagation()}
         >
           {hasLauncherUpdate && !syncing && (
             <button
               onClick={onSelfUpdate}
-              className="s21-hud-box w-full px-3 py-2 flex items-center justify-between gap-2 text-left cursor-pointer hover:border-[var(--ac2)] transition"
+              className="apex-hud w-full px-3 py-1.5 flex items-center justify-between text-xs cursor-pointer hover:border-white transition"
             >
-              <span className="font-apex text-xs tracking-wider uppercase text-white flex items-center gap-2">
-                <RefreshCw className="w-3.5 h-3.5" style={{ color: "var(--ac2)" }} />
-                Launcher Update Ready
+              <span className="font-apex tracking-wider uppercase text-white">
+                Launcher Update Available
               </span>
-              <span className="font-apex text-[10px] tracking-widest uppercase text-white/60">
-                Restart
-              </span>
+              <span className="text-[11px] text-white/65">Restart</span>
             </button>
           )}
 
-          {/* Top Compact Bar (echoes "[✓] FILL SQUAD" bar above the mode card) */}
+          {/* Top Bar (Echoes "[✓] FILL SQUAD" bar above the mode card) */}
           <button
             onClick={() => onNavigate("settings", "display")}
-            className="s21-hud-box w-full px-3 py-1.5 flex items-center justify-between text-[11px] hover:border-white/40 cursor-pointer transition"
+            className="apex-hud w-full px-3 py-1.5 flex items-center justify-between text-[11px] cursor-pointer hover:border-white/75 transition"
           >
-            <span className="font-apex tracking-[0.12em] uppercase text-white/85 flex items-center gap-2">
-              <span className="s21-check on" style={{ width: 14, height: 14, minWidth: 14, minHeight: 14 }} />
+            <span className="font-apex text-[12px] font-semibold tracking-[0.08em] uppercase text-white flex items-center gap-2">
+              <span
+                className="apex-check on"
+                style={{ width: 14, height: 14, minWidth: 14, minHeight: 14 }}
+              />
               {shortWin} · {shortRes}
             </span>
-            <span className="font-mono text-[10px] text-white/55">{fpsShort}</span>
+            <span className="text-[11px] text-white/65">{fpsShort}</span>
           </button>
 
-          {/* Mode Selector Card (echoes Season 21 "TRIOS / BROKEN MOON" card + bottom-right gear) */}
-          <div className="s21-hud-box p-3.5 relative overflow-hidden">
-            <div
-              className="absolute inset-0 pointer-events-none"
-              style={{
-                background:
-                  "linear-gradient(125deg, rgba(var(--ac-rgb), 0.16) 0%, transparent 58%)",
-              }}
-            />
-            <div className="relative flex items-start justify-between gap-2">
-              <button
-                onClick={() => setModeMenuOpen((v) => !v)}
-                className="flex-1 text-left cursor-pointer group"
-              >
-                <div className="flex items-center justify-between text-[10px] font-mono text-white/55 mb-2">
-                  <span className="uppercase tracking-wider">
-                    STEAM SDR · {branchLabel}
+          {/* Mode Selector Card (Echoes "TRIOS / BROKEN MOON" card with plain white gear) */}
+          <div className="apex-hud px-3.5 py-3 flex items-end justify-between gap-2 min-h-[82px]">
+            <button
+              onClick={() => setModeMenuOpen((v) => !v)}
+              className="flex-1 text-left cursor-pointer group"
+            >
+              <div className="flex items-center justify-between text-[10px] tracking-[0.1em] uppercase text-white/60 mb-3">
+                <span>{branchTag ? `BRANCH · ${branchTag}` : "STEAM SDR"}</span>
+                {updateInfo?.reachable && (
+                  <span className="font-mono text-white/50">
+                    {updateInfo.remoteBuild}
                   </span>
-                  <ChevronUp
-                    className={`w-3.5 h-3.5 text-white/65 transition-transform ${
-                      modeMenuOpen ? "rotate-180" : ""
-                    }`}
-                  />
-                </div>
-                <div className="font-apex text-xl font-bold tracking-[0.08em] uppercase text-white leading-none group-hover:text-[var(--ac2)] transition">
-                  {activeMode.label}
-                </div>
-                <div className="font-apex text-[11px] tracking-[0.14em] uppercase text-white/60 mt-1">
-                  {settings.launchMode === "dedicated"
-                    ? settings.dedicated.map.toUpperCase()
-                    : settings.autoLoadMap && settings.launchMode !== "range"
-                    ? settings.bootMap.toUpperCase()
-                    : activeMode.sublabel}
-                </div>
-              </button>
+                )}
+              </div>
+              <div className="font-apex text-[22px] font-bold tracking-[0.04em] uppercase text-white leading-none group-hover:text-white/85 transition">
+                {activeMode.label}
+              </div>
+              <div className="font-apex text-[11.5px] tracking-[0.08em] uppercase text-white/65 mt-1">
+                {settings.launchMode === "dedicated"
+                  ? settings.dedicated.map.toUpperCase()
+                  : settings.autoLoadMap && settings.launchMode !== "range"
+                  ? settings.bootMap.toUpperCase()
+                  : activeMode.sublabel}
+              </div>
+            </button>
 
-              <button
-                onClick={() => onNavigate("settings", "display")}
-                className="mt-5 w-8 h-8 rounded-[2px] bg-white/[0.06] hover:bg-white/[0.15] border border-white/15 hover:border-[var(--ac2)] flex items-center justify-center text-white/80 hover:text-white cursor-pointer transition shrink-0"
-                title="Launch Settings"
-              >
-                <Settings className="w-4 h-4" />
-              </button>
-            </div>
+            <button
+              onClick={() => onNavigate("settings", "display")}
+              className="p-1 text-white/85 hover:text-white cursor-pointer transition shrink-0"
+              title="Settings"
+            >
+              <Settings className="w-5 h-5" />
+            </button>
           </div>
 
-          {/* Upward-Opening Sharp Season 21 Mode Menu */}
+          {/* Upward Mode Picker */}
           {modeMenuOpen && (
-            <div className="s21-pop absolute left-0 right-0 bottom-[168px] p-1.5 space-y-1 z-50">
-              <div className="px-2.5 py-1 font-apex text-[10px] tracking-[0.2em] uppercase text-white/45">
-                Select Launch Mode
-              </div>
+            <div className="apex-menu-pop absolute left-0 right-0 bottom-[164px] py-1 z-50">
               {MODE_OPTIONS.map((opt, idx) => (
                 <React.Fragment key={opt.id}>
                   {idx === 3 && <div className="my-1 border-t border-white/10" />}
@@ -240,53 +213,49 @@ export const HomePage: React.FC<HomePageProps> = ({
                       onChangeMode(opt.id);
                       setModeMenuOpen(false);
                     }}
-                    className={`w-full px-3 py-2 text-left hover:bg-white/10 flex items-center justify-between cursor-pointer border border-transparent transition ${
-                      settings.launchMode === opt.id ? "seg-on" : ""
+                    className={`w-full px-3.5 py-2 text-left flex items-center justify-between cursor-pointer border-l-2 transition ${
+                      settings.launchMode === opt.id
+                        ? "bg-white/12 border-l-white text-white"
+                        : "border-l-transparent text-white/75 hover:bg-white/[0.07] hover:text-white"
                     }`}
                   >
                     <div>
-                      <div className="font-apex text-sm font-bold tracking-[0.1em] uppercase text-white">
+                      <div className="font-apex text-[14px] font-bold tracking-[0.06em] uppercase">
                         {opt.label}
                       </div>
                       <div className="text-[11px] text-white/50">{opt.desc}</div>
                     </div>
-                    <span className="text-[10px] font-mono text-white/45">
-                      {opt.tag}
-                    </span>
                   </button>
                 </React.Fragment>
               ))}
             </div>
           )}
 
-          {/* Primary Action Button (Iconic Season 21 READY button with bright orange-red bottom bar) */}
+          {/* Primary READY / PLAY CTA */}
           {syncing ? (
             <button
               onClick={onCancelSync}
-              className="s21-ready-btn w-full h-14 flex items-center justify-center gap-2.5 cursor-pointer"
+              className="apex-ready-btn w-full h-14 flex items-center justify-center cursor-pointer"
             >
-              <X className="w-4 h-4 text-[#fda29b]" />
-              <span className="font-apex text-xl font-bold tracking-[0.22em] uppercase">
-                CANCEL SYNC
+              <span className="font-apex text-[22px] font-bold tracking-[0.14em] uppercase pb-1">
+                CANCEL
               </span>
             </button>
           ) : isRunning ? (
             <button
               onClick={onStop}
-              className="s21-ready-btn running w-full h-14 flex items-center justify-center gap-2.5 cursor-pointer"
+              className="apex-ready-btn running w-full h-14 flex items-center justify-center cursor-pointer"
             >
-              <Square className="w-3.5 h-3.5 fill-current text-[var(--ac2)]" />
-              <span className="font-apex text-xl font-bold tracking-[0.2em] uppercase text-[var(--ac2)]">
-                RUNNING · STOP
+              <span className="font-apex text-[22px] font-bold tracking-[0.14em] uppercase pb-1">
+                STOP GAME
               </span>
             </button>
           ) : canInstallFromCdn ? (
             <button
               onClick={onSync}
-              className="s21-ready-btn update w-full h-14 flex items-center justify-center gap-2.5 cursor-pointer"
+              className="apex-ready-btn update w-full h-14 flex items-center justify-center cursor-pointer"
             >
-              <Download className="w-4 h-4 text-[var(--ac2)]" />
-              <span className="font-apex text-xl font-bold tracking-[0.18em] uppercase">
+              <span className="font-apex text-[21px] font-bold tracking-[0.12em] uppercase pb-1">
                 INSTALL
                 {updateInfo && updateInfo.estimatedDownloadBytes > 0
                   ? ` · ${fmtSize(updateInfo.estimatedDownloadBytes)}`
@@ -297,10 +266,9 @@ export const HomePage: React.FC<HomePageProps> = ({
             <div className="flex gap-1.5">
               <button
                 onClick={onSync}
-                className="s21-ready-btn update flex-1 h-14 flex items-center justify-center gap-2 cursor-pointer"
+                className="apex-ready-btn update flex-1 h-14 flex items-center justify-center cursor-pointer"
               >
-                <Download className="w-4 h-4 text-[var(--ac2)]" />
-                <span className="font-apex text-xl font-bold tracking-[0.16em] uppercase">
+                <span className="font-apex text-[20px] font-bold tracking-[0.12em] uppercase pb-1">
                   UPDATE
                   {updateInfo && updateInfo.estimatedDownloadBytes > 0
                     ? ` · ${fmtSize(updateInfo.estimatedDownloadBytes)}`
@@ -310,8 +278,8 @@ export const HomePage: React.FC<HomePageProps> = ({
               <button
                 onClick={onLaunch}
                 disabled={launching}
-                className="s21-util-btn w-12 h-14 flex items-center justify-center cursor-pointer shrink-0"
-                title="Play local build without updating"
+                className="apex-tile-btn w-12 h-14 flex items-center justify-center cursor-pointer shrink-0"
+                title="Play without updating"
               >
                 <Play className="w-4 h-4 fill-current" />
               </button>
@@ -320,12 +288,11 @@ export const HomePage: React.FC<HomePageProps> = ({
             <button
               onClick={onLaunch}
               disabled={launching || !gameDirValid}
-              className="s21-ready-btn w-full h-14 flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-50"
+              className="apex-ready-btn w-full h-14 flex items-center justify-center cursor-pointer disabled:opacity-50"
             >
-              <Play className="w-4 h-4 fill-current" />
-              <span className="font-apex text-2xl font-bold tracking-[0.24em] uppercase">
+              <span className="font-apex text-[24px] font-bold tracking-[0.16em] uppercase pb-1">
                 {launching
-                  ? "LAUNCHING..."
+                  ? "LAUNCHING"
                   : settings.launchMode === "dedicated"
                   ? "START SERVER"
                   : "PLAY"}
@@ -334,29 +301,26 @@ export const HomePage: React.FC<HomePageProps> = ({
           )}
         </div>
 
-        {/* BOTTOM-RIGHT: Live Download/Build Status + Season 21 Square Utility Icon Strip */}
-        <div className="flex flex-col items-stretch sm:items-end gap-2.5 sm:w-[330px]">
-          {syncing && syncProgress ? (
-            <div className="s21-hud-box w-full p-3.5 space-y-2">
-              <div className="flex items-center justify-between gap-2 text-[11px]">
-                <span className="font-apex text-xs font-bold tracking-[0.14em] uppercase text-white truncate">
-                  {syncProgress.message}
-                </span>
-                <span className="font-mono text-white font-semibold shrink-0">
+        {/* BOTTOM-RIGHT: Only show progress/alert when active + 4 Clean Square Utility Tiles */}
+        <div className="flex flex-col items-stretch sm:items-end gap-2.5 sm:w-[320px]">
+          {syncing && syncProgress && (
+            <div className="apex-hud w-full p-3 space-y-2">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="text-white/90 truncate">{syncProgress.message}</span>
+                <span className="font-mono text-white shrink-0">
                   {Math.round(syncProgress.percent)}%
                 </span>
               </div>
-              <div className="w-full h-1.5 bg-white/10 overflow-hidden">
+              <div className="w-full h-1.5 bg-white/15 overflow-hidden">
                 <div
-                  className="h-full transition-all duration-200"
+                  className="h-full transition-all duration-150"
                   style={{
                     width: `${Math.max(2, Math.min(100, syncProgress.percent))}%`,
-                    background:
-                      "linear-gradient(90deg, var(--action) 0%, var(--ac2) 100%)",
+                    background: "var(--action)",
                   }}
                 />
               </div>
-              <div className="flex items-center justify-between text-[10px] font-mono text-white/55">
+              <div className="flex items-center justify-between text-[11px] font-mono text-white/55">
                 <span>
                   {syncProgress.bytesTotal > 0
                     ? `${fmtSize(syncProgress.bytesDone)} / ${fmtSize(
@@ -367,70 +331,44 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <span>
                   {syncProgress.bytesPerSec > 0
                     ? `${fmtSize(syncProgress.bytesPerSec)}/s`
-                    : syncProgress.stage.toUpperCase()}
+                    : syncProgress.stage}
                 </span>
               </div>
             </div>
-          ) : !gameDirValid && !canInstallFromCdn ? (
-            <div className="s21-hud-box w-full px-3.5 py-2.5 border-l-2 border-l-[#f59e0b] text-[11px] text-[#fcd37a]">
-              Game not installed in this folder — connect to download or place{" "}
-              <span className="font-mono">launcher.exe</span> in your Skyhook folder.
-            </div>
-          ) : (
-            <div className="s21-hud-box px-3.5 py-2 flex items-center justify-between gap-4 text-[11px]">
-              <div>
-                <div className="font-apex text-[10px] tracking-[0.2em] uppercase text-white/45">
-                  Build Status
-                </div>
-                <div className="font-apex text-xs font-bold tracking-[0.1em] uppercase text-white mt-0.5">
-                  {updateInfo?.reachable
-                    ? !gameDirValid
-                      ? `Ready to Install · ${updateInfo.remoteBuild}`
-                      : updateInfo.updateAvailable
-                      ? `Update Ready · ${updateInfo.remoteBuild}`
-                      : `Up to Date · ${updateInfo.remoteBuild}`
-                    : "Local Season 03 Build"}
-                </div>
-              </div>
-              <span
-                className="w-2 h-2 rotate-45 shrink-0"
-                style={{
-                  background: !gameDirValid
-                    ? "#f59e0b"
-                    : updateInfo?.updateAvailable
-                    ? "var(--ac)"
-                    : "var(--ac2)",
-                }}
-              />
+          )}
+
+          {!syncing && !gameDirValid && !canInstallFromCdn && (
+            <div className="apex-hud w-full px-3 py-2 border-l-2 border-l-[#f59e0b] text-xs text-white/80">
+              No game install found in this folder.
             </div>
           )}
 
-          {/* 4 Iconic Square Utility Buttons (bottom-right of Season 21 lobby) */}
+          {/* 4 Square Lobby Utility Icons (Matches Season 21 bottom-right cluster) */}
           <div className="flex items-center justify-end gap-1.5">
             <button
               onClick={() => onNavigate("settings", "install")}
-              className="s21-util-btn w-11 h-11 flex items-center justify-center cursor-pointer"
+              className="apex-tile-btn w-10 h-10 flex items-center justify-center cursor-pointer"
               title="Game Files & Updates"
             >
               <HardDrive className="w-4 h-4" />
             </button>
             <button
               onClick={() => onNavigate("server")}
-              className="s21-util-btn w-11 h-11 flex items-center justify-center cursor-pointer"
+              className="apex-tile-btn w-10 h-10 flex items-center justify-center cursor-pointer"
               title="Dedicated Server"
             >
               <Server className="w-4 h-4" />
             </button>
             <button
               onClick={() => onNavigate("tools")}
-              className="s21-util-btn w-11 h-11 flex items-center justify-center cursor-pointer"
-              title="Tools & SQC Compiler"
+              className="apex-tile-btn w-10 h-10 flex items-center justify-center cursor-pointer"
+              title="Tools & Logs"
             >
               <Terminal className="w-4 h-4" />
             </button>
             <button
               onClick={() => onNavigate("settings", "display")}
-              className="s21-util-btn w-11 h-11 flex items-center justify-center cursor-pointer"
+              className="apex-tile-btn w-10 h-10 flex items-center justify-center cursor-pointer"
               title="Settings"
             >
               <Settings className="w-4 h-4" />

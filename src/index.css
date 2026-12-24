@@ -3,86 +3,56 @@
 @tailwind utilities;
 
 /* ==========================================================================
-   Apex Legends Season 21 ("UPHEAVAL") Design Tokens
+   Apex Legends UI Tokens — Flat, Crisp, High-Contrast (No Neon Glows)
    ========================================================================== */
 :root,
 [data-accent="violet"] {
-  --ac: #b832e8;
-  --ac-rgb: 184, 50, 232;
-  --ac-hover: #cb56f5;
-  --ac-glow: rgba(184, 50, 232, 0.45);
-  --ac-soft: rgba(184, 50, 232, 0.22);
-  --ac-border: rgba(184, 50, 232, 0.65);
-  --ac2: #2dd4bf;
-  --ac2-rgb: 45, 212, 191;
-  --action: #e84c22;
-  --action-hover: #ff5d33;
-  --action-glow: rgba(232, 76, 34, 0.48);
-  --ac-fg: #ffffff;
+  --ac: #8b2fc9;
+  --ac-rgb: 139, 47, 201;
+  --ac-bar: #3ecfb2;
+  --ac-text: #45d9bc;
+  --action: #da2e26;
+  --action-hover: #ef3b32;
 }
 
-/* Season 20 Breakout Crimson */
+/* Season 20 Breakout */
 [data-accent="crimson"] {
-  --ac: #dc2626;
-  --ac-rgb: 220, 38, 38;
-  --ac-hover: #ef4444;
-  --ac-glow: rgba(220, 38, 38, 0.45);
-  --ac-soft: rgba(220, 38, 38, 0.22);
-  --ac-border: rgba(239, 68, 68, 0.68);
-  --ac2: #38bdf8;
-  --ac2-rgb: 56, 189, 248;
-  --action: #e84c22;
-  --action-hover: #ff5d33;
-  --action-glow: rgba(232, 76, 34, 0.48);
-  --ac-fg: #ffffff;
+  --ac: #b91c1c;
+  --ac-rgb: 185, 28, 28;
+  --ac-bar: #e5e7eb;
+  --ac-text: #f87171;
+  --action: #da2e26;
+  --action-hover: #ef3b32;
 }
 
-/* Season 22 Shockwave Cyan */
+/* Season 22 Shockwave */
 [data-accent="cyan"] {
-  --ac: #06b6d4;
-  --ac-rgb: 6, 182, 212;
-  --ac-hover: #22d3ee;
-  --ac-glow: rgba(34, 211, 238, 0.40);
-  --ac-soft: rgba(34, 211, 238, 0.20);
-  --ac-border: rgba(34, 211, 238, 0.65);
-  --ac2: #c084fc;
-  --ac2-rgb: 192, 132, 252;
-  --action: #e84c22;
-  --action-hover: #ff5d33;
-  --action-glow: rgba(232, 76, 34, 0.48);
-  --ac-fg: #ffffff;
+  --ac: #0e7490;
+  --ac-rgb: 14, 116, 144;
+  --ac-bar: #67e8f9;
+  --ac-text: #38bdf8;
+  --action: #da2e26;
+  --action-hover: #ef3b32;
 }
 
-/* Ember Gold */
+/* Apex Gold */
 [data-accent="amber"] {
-  --ac: #f59e0b;
-  --ac-rgb: 245, 158, 11;
-  --ac-hover: #fbbf24;
-  --ac-glow: rgba(245, 158, 11, 0.40);
-  --ac-soft: rgba(245, 158, 11, 0.20);
-  --ac-border: rgba(251, 191, 36, 0.65);
-  --ac2: #fde047;
-  --ac2-rgb: 253, 224, 71;
-  --action: #e84c22;
-  --action-hover: #ff5d33;
-  --action-glow: rgba(232, 76, 34, 0.48);
-  --ac-fg: #0b0c10;
+  --ac: #b45309;
+  --ac-rgb: 180, 83, 9;
+  --ac-bar: #fbbf24;
+  --ac-text: #fbbf24;
+  --action: #da2e26;
+  --action-hover: #ef3b32;
 }
 
-/* Tactical Monochrome */
+/* Clean Monochrome */
 [data-accent="mono"] {
-  --ac: #e2e8f0;
-  --ac-rgb: 226, 232, 240;
-  --ac-hover: #ffffff;
-  --ac-glow: rgba(255, 255, 255, 0.24);
-  --ac-soft: rgba(255, 255, 255, 0.14);
-  --ac-border: rgba(255, 255, 255, 0.50);
-  --ac2: #f8fafc;
-  --ac2-rgb: 248, 250, 252;
-  --action: #e84c22;
-  --action-hover: #ff5d33;
-  --action-glow: rgba(232, 76, 34, 0.48);
-  --ac-fg: #0b0c10;
+  --ac: #4b5563;
+  --ac-rgb: 75, 85, 99;
+  --ac-bar: #ffffff;
+  --ac-text: #e5e7eb;
+  --action: #da2e26;
+  --action-hover: #ef3b32;
 }
 
 html,
@@ -93,45 +63,27 @@ body,
   padding: 0;
   font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
   user-select: none;
+  background: #0a0b0f;
+  color: #f3f4f6;
 }
 
+/* Condensed uppercase display face — used strictly for tabs, headers, and CTAs */
 .font-apex {
   font-family: "Bahnschrift", "DIN Condensed", "Segoe UI", sans-serif;
   font-stretch: condensed;
 }
 
 /* ==========================================================================
-   Season 21 Top Bar & Navigation Tabs
+   Top Bar & Primary Navigation (Matches Apex S20-S22 Header)
    ========================================================================== */
-.s21-topbar {
-  background: linear-gradient(
-    180deg,
-    rgba(9, 10, 16, 0.94) 0%,
-    rgba(13, 15, 24, 0.80) 100%
-  );
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+.apex-topbar {
+  background: rgba(11, 12, 16, 0.84);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
 }
 
-.s21-topbar::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 2px;
-  background: linear-gradient(
-    90deg,
-    var(--ac2) 0%,
-    var(--ac) 38%,
-    rgba(255, 255, 255, 0.08) 70%,
-    var(--ac) 100%
-  );
-  opacity: 0.85;
-  pointer-events: none;
-}
-
-.s21-nav-tab {
+.apex-nav-tab {
   position: relative;
   height: 100%;
   padding: 0 22px;
@@ -139,279 +91,295 @@ body,
   align-items: center;
   justify-content: center;
   font-family: "Bahnschrift", "DIN Condensed", "Segoe UI", sans-serif;
-  font-size: 13px;
+  font-stretch: condensed;
+  font-size: 13.5px;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
-  color: rgba(235, 240, 248, 0.70);
-  transition: color 120ms ease, background 140ms ease;
+  color: rgba(255, 255, 255, 0.68);
+  transition: color 100ms ease, background 100ms ease;
   cursor: pointer;
 }
-.s21-nav-tab:hover {
+.apex-nav-tab:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+}
+.apex-nav-tab.active {
   color: #ffffff;
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.02) 0%,
-    rgba(255, 255, 255, 0.09) 100%
+    rgba(var(--ac-rgb), 0.18) 0%,
+    rgba(var(--ac-rgb), 0.72) 100%
   );
 }
-.s21-nav-tab.active {
-  color: #ffffff;
-  background: linear-gradient(
-    180deg,
-    rgba(var(--ac-rgb), 0.08) 0%,
-    rgba(var(--ac-rgb), 0.42) 100%
-  );
-}
-.s21-nav-tab.active::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 3px;
-  background: var(--ac2);
-  box-shadow: 0 0 12px rgba(var(--ac2-rgb), 0.75);
-}
-
-/* ==========================================================================
-   Season 21 Surfaces, Cards & Tactical Frames
-   ========================================================================== */
-.s21-surface {
-  background:
-    linear-gradient(
-      135deg,
-      rgba(var(--ac-rgb), 0.07) 0%,
-      rgba(11, 13, 21, 0.90) 38%,
-      rgba(13, 15, 24, 0.94) 100%
-    ),
-    repeating-linear-gradient(
-      -45deg,
-      rgba(255, 255, 255, 0.012) 0px,
-      rgba(255, 255, 255, 0.012) 1px,
-      transparent 1px,
-      transparent 28px
-    );
-  backdrop-filter: blur(18px) saturate(125%);
-  -webkit-backdrop-filter: blur(18px) saturate(125%);
-}
-
-.s21-hud-box {
-  background: rgba(14, 16, 24, 0.86);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 2px;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
-}
-
-.s21-pop {
-  background: rgba(13, 15, 23, 0.97);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-top: 2px solid var(--ac2);
-  border-radius: 2px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.82);
-}
-
-.panel-card {
-  background: rgba(18, 21, 32, 0.76);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 2px;
-}
-
-/* Signature Season 21 READY / PLAY button with orange-red bottom bar */
-.s21-ready-btn {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(
-    135deg,
-    rgba(50, 56, 74, 0.94) 0%,
-    rgba(28, 32, 44, 0.97) 52%,
-    rgba(42, 47, 62, 0.95) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.34);
-  border-radius: 2px;
-  color: #ffffff;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.68);
-  transition: filter 120ms ease, border-color 120ms ease, transform 80ms ease;
-}
-.s21-ready-btn::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    115deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.08) 48%,
-    transparent 62%
-  );
-  pointer-events: none;
-}
-.s21-ready-btn::after {
+.apex-nav-tab.active::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 5px;
-  background: var(--action);
-  box-shadow: 0 0 18px var(--action-glow);
-  transition: height 120ms ease, background 120ms ease;
-}
-.s21-ready-btn:hover {
-  border-color: rgba(255, 255, 255, 0.68);
-  filter: brightness(1.12);
-}
-.s21-ready-btn:hover::after {
-  background: var(--action-hover);
-  height: 6px;
-}
-.s21-ready-btn:active {
-  transform: translateY(1px);
-}
-.s21-ready-btn.running::after {
-  background: var(--ac2);
-  box-shadow: 0 0 18px rgba(var(--ac2-rgb), 0.7);
-}
-.s21-ready-btn.update::after {
-  background: linear-gradient(90deg, var(--ac) 0%, var(--ac2) 100%);
-  box-shadow: 0 0 18px var(--ac-glow);
+  height: 3px;
+  background: var(--ac-bar);
 }
 
-/* Primary sharp accent button (subpages) */
-.play-btn {
+/* Secondary Sub-Tab Strip (Matches Apex "SHOP | APEX PACKS | MYTHICS" bar) */
+.apex-subbar {
+  display: inline-flex;
+  align-items: stretch;
+  background: rgba(12, 13, 18, 0.86);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  border-left: 1px solid rgba(255, 255, 255, 0.10);
+  border-right: 1px solid rgba(255, 255, 255, 0.10);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 12px 100%);
+  padding: 0 14px;
+}
+
+.apex-subtab {
   position: relative;
-  background: linear-gradient(
-    180deg,
-    rgba(var(--ac-rgb), 0.88) 0%,
-    rgba(var(--ac-rgb), 0.70) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  border-bottom: 3px solid var(--ac2);
-  border-radius: 2px;
-  color: var(--ac-fg);
+  padding: 9px 18px;
   font-family: "Bahnschrift", "DIN Condensed", "Segoe UI", sans-serif;
+  font-stretch: condensed;
+  font-size: 12px;
+  font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  box-shadow: 0 6px 20px var(--ac-glow);
-  transition: filter 120ms ease, transform 80ms ease;
+  color: rgba(255, 255, 255, 0.60);
+  transition: color 100ms ease, background 100ms ease;
+  cursor: pointer;
 }
-.play-btn:hover {
-  filter: brightness(1.14);
-}
-.play-btn:active {
-  transform: translateY(1px);
-}
-
-/* Tactical square utility button (matching bottom-right 4 icons in S21 lobby) */
-.s21-util-btn {
-  background: rgba(15, 17, 26, 0.84);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 2px;
-  color: rgba(242, 245, 250, 0.88);
-  transition: background 110ms ease, border-color 110ms ease, color 110ms ease;
-}
-.s21-util-btn:hover {
-  background: rgba(var(--ac-rgb), 0.28);
-  border-color: var(--ac2);
+.apex-subtab:hover {
   color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
 }
-
-.sub-btn {
-  background: rgba(255, 255, 255, 0.055);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 2px;
-  color: rgba(242, 244, 248, 0.88);
-  transition: background 110ms ease, border-color 110ms ease, color 110ms ease;
-}
-.sub-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.30);
+.apex-subtab.active {
   color: #ffffff;
+  background: rgba(255, 255, 255, 0.13);
 }
-
-.seg-on {
-  background: linear-gradient(
-    180deg,
-    rgba(var(--ac-rgb), 0.16) 0%,
-    rgba(var(--ac-rgb), 0.34) 100%
-  ) !important;
-  border-color: var(--ac-border) !important;
-  border-bottom: 2px solid var(--ac2) !important;
-  color: #ffffff !important;
-  font-weight: 600;
-}
-
-.field-inp {
-  background: rgba(8, 10, 16, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 2px;
-  color: #f2f4f8;
-  transition: border-color 120ms ease, background 120ms ease;
-}
-.field-inp:focus {
-  outline: none;
-  border-color: var(--ac2);
-  background: rgba(8, 10, 16, 0.90);
-}
-.field-inp option {
-  background: #10121c;
-  color: #f2f4f8;
+.apex-subtab.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--ac-bar);
 }
 
 /* ==========================================================================
-   Season 21 Tactical Square Checkbox (matches "[✓] FILL SQUAD")
-   Always inline-flex + fixed 18x18 so it NEVER collapses inside flex buttons!
+   Surfaces & Lobby HUD Elements (Flat Translucent Slate + Crisp Borders)
    ========================================================================== */
-.s21-check {
+.apex-page-bg {
+  background: rgba(12, 14, 19, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.apex-hud {
+  background: rgba(20, 22, 28, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+}
+
+.apex-menu-pop {
+  background: rgba(16, 18, 24, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
+}
+
+/* Iconic Apex READY / PLAY Button */
+.apex-ready-btn {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    118deg,
+    rgba(66, 70, 82, 0.90) 0%,
+    rgba(42, 45, 54, 0.94) 52%,
+    rgba(30, 32, 40, 0.96) 52.3%,
+    rgba(40, 43, 52, 0.94) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+  transition: filter 100ms ease, border-color 100ms ease, transform 70ms ease;
+}
+.apex-ready-btn::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+  background: var(--action);
+  transition: background 100ms ease;
+}
+.apex-ready-btn:hover {
+  border-color: rgba(255, 255, 255, 0.82);
+  filter: brightness(1.1);
+}
+.apex-ready-btn:hover::after {
+  background: var(--action-hover);
+}
+.apex-ready-btn:active {
+  transform: translateY(1px);
+}
+.apex-ready-btn.running::after {
+  background: var(--ac-bar);
+}
+.apex-ready-btn.update::after {
+  background: var(--ac-bar);
+}
+
+/* Bottom-right 4 square lobby tiles */
+.apex-tile-btn {
+  background: rgba(18, 20, 26, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  color: rgba(255, 255, 255, 0.90);
+  transition: background 100ms ease, border-color 100ms ease;
+}
+.apex-tile-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   Settings & Menu Rows (Flat Horizontal Apex Option Rows — No Nested Cards)
+   ========================================================================== */
+.apex-section-head {
+  font-family: "Bahnschrift", "DIN Condensed", "Segoe UI", sans-serif;
+  font-stretch: condensed;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.50);
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.apex-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  padding: 8px 14px;
+  background: rgba(22, 24, 31, 0.72);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-left: 2px solid transparent;
+  transition: background 90ms ease, border-left-color 90ms ease;
+}
+.apex-row:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-left-color: rgba(255, 255, 255, 0.85);
+}
+
+.apex-btn {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.88);
+  transition: background 90ms ease, border-color 90ms ease, color 90ms ease;
+}
+.apex-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.42);
+  color: #ffffff;
+}
+.apex-btn.on {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #0e1015;
+  font-weight: 600;
+}
+
+.apex-cta {
+  background: var(--action);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-family: "Bahnschrift", "DIN Condensed", "Segoe UI", sans-serif;
+  font-stretch: condensed;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 700;
+  transition: background 90ms ease;
+}
+.apex-cta:hover {
+  background: var(--action-hover);
+}
+
+.apex-input {
+  background: rgba(10, 11, 15, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #f3f4f6;
+  transition: border-color 100ms ease;
+}
+.apex-input:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.65);
+}
+.apex-input option {
+  background: #14161d;
+  color: #f3f4f6;
+}
+
+/* Crisp White Square Checkbox (Matches Apex "[✓] FILL SQUAD") */
+.apex-check {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
-  min-width: 18px;
-  min-height: 18px;
+  width: 17px;
+  height: 17px;
+  min-width: 17px;
+  min-height: 17px;
   flex-shrink: 0;
-  border-radius: 2px;
-  background: rgba(8, 10, 16, 0.75);
-  border: 1.5px solid rgba(255, 255, 255, 0.38);
-  transition: background 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
-  position: relative;
+  background: rgba(12, 13, 18, 0.70);
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  transition: background 90ms ease, border-color 90ms ease;
 }
-.s21-check.on {
-  background: var(--ac2);
-  border-color: var(--ac2);
-  box-shadow: 0 0 10px rgba(var(--ac2-rgb), 0.5);
+.apex-check.on {
+  background: #ffffff;
+  border-color: #ffffff;
 }
-.s21-check.on::after {
+.apex-check.on::after {
   content: "";
-  width: 5px;
-  height: 9px;
-  border: solid #090b10;
+  width: 4.5px;
+  height: 8.5px;
+  border: solid #0d0f14;
   border-width: 0 2.2px 2.2px 0;
   transform: rotate(45deg) translate(-0.5px, -1px);
   display: block;
 }
 
-/* Sharp Season 21 Range Slider */
-input[type="range"].gd-range {
+/* Keyboard Prompt Keycap ("[ESC] Back") */
+.apex-keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 6px;
+  font-family: "Bahnschrift", "Segoe UI", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: rgba(255, 255, 255, 0.90);
+  color: #0e1015;
+  border-radius: 2px;
+}
+
+/* Flat Sharp Range Slider */
+input[type="range"].apex-range {
   -webkit-appearance: none;
   appearance: none;
   height: 4px;
-  border-radius: 1px;
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.22);
 }
-input[type="range"].gd-range::-webkit-slider-thumb {
+input[type="range"].apex-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 12px;
+  width: 10px;
   height: 16px;
-  border-radius: 1px;
-  background: var(--ac2);
-  border: 1px solid #090b10;
-  box-shadow: 0 0 8px rgba(var(--ac2-rgb), 0.6);
+  background: #ffffff;
+  border: 1px solid #0d0f14;
   cursor: pointer;
 }
 
@@ -423,9 +391,8 @@ input[type="range"].gd-range::-webkit-slider-thumb {
   background: rgba(0, 0, 0, 0.25);
 }
 .thin-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.22);
-  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.24);
 }
 .thin-scroll::-webkit-scrollbar-thumb:hover {
-  background: var(--ac2);
+  background: rgba(255, 255, 255, 0.48);
 }
