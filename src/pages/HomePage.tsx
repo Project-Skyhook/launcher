@@ -177,7 +177,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         </h1>
         {!gameDirValid && !canInstallFromCdn && (
           <div className="text-xs text-[#fcd37a] font-medium pointer-events-none">
-            Game directory not configured — open Settings → Game Files to select your Season 3 folder.
+            Game not installed in this folder — connect to download or place launcher.exe in your Skyhook folder.
           </div>
         )}
       </div>

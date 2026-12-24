@@ -475,7 +475,7 @@ export const App: React.FC = () => {
           settings={settings}
           status={status}
           launching={launching}
-          gameDirValid={validation?.valid ?? true}
+          gameDirValid={validation?.valid ?? false}
           updateInfo={updateInfo}
           syncing={syncing}
           syncProgress={syncProgress}

@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { open } from "@tauri-apps/plugin-dialog";
 import {
   Monitor,
   Play,
@@ -116,23 +115,6 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       setUnlocking(false);
     }
   };
-  const handleBrowseDir = async () => {
-    try {
-      const selected = await open({
-        directory: true,
-        multiple: false,
-        title: "Select Skyhook Season 3 Game Directory (containing r5apex.exe)",
-        defaultPath: settings.gameDir,
-      });
-      if (typeof selected === "string" && selected.length > 0) {
-        onUpdate({ gameDir: selected });
-        onToast("Updated game directory");
-      }
-    } catch {
-      onToast("Folder dialog cancelled");
-    }
-  };
-
   const ToggleRow = ({
     title,
     subtitle,
@@ -475,19 +457,24 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 </div>
 
                 <div className="space-y-2">
-                  <div className="text-white/65 font-medium">Install Directory</div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-white/65 font-medium">Install Directory</span>
+                    <span className="text-[10px] text-white/40">
+                      Bound to launcher.exe location
+                    </span>
+                  </div>
                   <div className="flex gap-2">
                     <input
                       type="text"
                       value={settings.gameDir}
-                      onChange={(e) => onUpdate({ gameDir: e.target.value })}
-                      className="field-inp flex-1 rounded-xl px-3.5 py-2.5 font-mono text-[11px]"
+                      readOnly
+                      className="field-inp flex-1 rounded-xl px-3.5 py-2.5 font-mono text-[11px] opacity-85 select-all"
                     />
                     <button
-                      onClick={handleBrowseDir}
+                      onClick={() => onOpenFolder("")}
                       className="sub-btn px-4 rounded-xl cursor-pointer font-medium"
                     >
-                      Browse
+                      Open
                     </button>
                   </div>
                 </div>

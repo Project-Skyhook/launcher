@@ -214,41 +214,33 @@ impl Default for ManagedProcesses {
     }
 }
 
-fn exe_game_dir() -> Option<PathBuf> {
-    let exe = std::env::current_exe().ok()?;
-    let dir = exe.parent()?;
-    if dir.join("r5apex.exe").exists() {
-        Some(dir.to_path_buf())
-    } else {
-        None
+/// Returns the folder `launcher.exe` lives in (always the install directory),
+/// except when running a dev build directly inside `src-tauri/target/{debug,release}`.
+fn launcher_install_dir() -> PathBuf {
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            let norm = dir.to_string_lossy().replace('\\', "/").to_ascii_lowercase();
+            let is_cargo_target = norm.ends_with("/src-tauri/target/debug")
+                || norm.ends_with("/src-tauri/target/release");
+            if !is_cargo_target {
+                return dir.to_path_buf();
+            }
+        }
     }
+    PathBuf::from(r"F:\ApexSeason3\game")
 }
 
 fn detect_default_game_dir() -> String {
-    // 1. Always prefer the directory launcher.exe lives in when colocated with r5apex.exe
-    if let Some(dir) = exe_game_dir() {
-        return dir.to_string_lossy().to_string();
-    }
-    // 2. Fallback for dev builds running from src-tauri/target
-    for candidate in [
-        r"F:\ApexSeason3\game",
-        r"C:\Skyhook\game",
-        r"C:\ApexSeason3\game",
-    ] {
-        if Path::new(candidate).join("r5apex.exe").exists() {
-            return candidate.to_string();
-        }
-    }
-    r"F:\ApexSeason3\game".to_string()
+    launcher_install_dir().to_string_lossy().to_string()
 }
 
 fn settings_file_path() -> PathBuf {
-    // Keep launcher settings portable inside the game directory when colocated with r5apex.exe
-    if let Some(dir) = exe_game_dir() {
-        return dir.join("platform").join("cfg").join("launcher.json");
+    let dir = launcher_install_dir();
+    let legacy = dir.join("platform").join("cfg").join("launcher.json");
+    if legacy.exists() {
+        return legacy;
     }
-    let base = dirs::config_dir().unwrap_or_else(|| PathBuf::from("."));
-    base.join("ProjectSkyhook").join("launcher.json")
+    dir.join(".skyhook").join("launcher.json")
 }
 
 fn split_args(input: &str) -> Vec<String> {
@@ -486,22 +478,22 @@ fn format_cli_preview(exe: &str, args: &[String]) -> String {
 
 #[tauri::command]
 fn load_settings() -> LauncherSettings {
+    let local_dir = launcher_install_dir().to_string_lossy().to_string();
     let path = settings_file_path();
     if let Ok(raw) = fs::read_to_string(&path) {
         if let Ok(mut parsed) = serde_json::from_str::<LauncherSettings>(&raw) {
-            // If launcher.exe lives directly in the game folder, always bind to that folder
-            // so moving/copying the game folder stays 100% portable.
-            if let Some(local_dir) = exe_game_dir() {
-                parsed.game_dir = local_dir.to_string_lossy().to_string();
-            }
+            parsed.game_dir = local_dir;
             return parsed;
         }
     }
-    LauncherSettings::default()
+    let mut def = LauncherSettings::default();
+    def.game_dir = local_dir;
+    def
 }
 
 #[tauri::command]
-fn save_settings(settings: LauncherSettings) -> Result<(), String> {
+fn save_settings(mut settings: LauncherSettings) -> Result<(), String> {
+    settings.game_dir = launcher_install_dir().to_string_lossy().to_string();
     let path = settings_file_path();
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|e| e.to_string())?;
